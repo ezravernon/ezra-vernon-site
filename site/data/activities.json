@@ -1,7 +1,47 @@
 {
- "updated": "2026-11-21",
+ "updated": "2026-11-28",
  "source": "COROS",
  "activities": [
+  {
+   "date": "2026-11-28",
+   "sport": "Run",
+   "group": "running",
+   "seconds": 3532,
+   "hr": 90,
+   "meters": 923
+  },
+  {
+   "date": "2026-11-27",
+   "sport": "Run",
+   "group": "running",
+   "seconds": 8255,
+   "hr": 152,
+   "meters": 21020
+  },
+  {
+   "date": "2026-11-25",
+   "sport": "Ride",
+   "group": "other",
+   "seconds": 2325,
+   "hr": 125,
+   "meters": 7070
+  },
+  {
+   "date": "2026-11-24",
+   "sport": "Ultimate",
+   "group": "ultimate",
+   "seconds": 3221,
+   "hr": 118,
+   "meters": 1600
+  },
+  {
+   "date": "2026-11-23",
+   "sport": "Ride",
+   "group": "other",
+   "seconds": 12421,
+   "hr": 90,
+   "meters": 3060
+  },
   {
    "date": "2026-11-21",
    "sport": "Ultimate",
