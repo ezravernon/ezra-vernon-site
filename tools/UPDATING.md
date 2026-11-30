@@ -39,6 +39,8 @@ change the builder or the data, then rebuild.
    If anything else changed, stop and report instead of pushing.
 8. Commit as `Ezra Vernon <ezravernon@users.noreply.github.com>` with a message like
    `Training data: +4 activities (Nov 10–15)` and push.
+   The secret-section rotation (tools/SECRET.md) also rebuilds the private Training dashboard: run it after step 6 so the
+   dashboard uses the new activities.
 9. If there were no new activities, leave the Training files alone, but still do the secret-section password rotation
    (`tools/SECRET.md`) and push that.
 

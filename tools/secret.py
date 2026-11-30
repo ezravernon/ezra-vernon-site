@@ -23,6 +23,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # for dashboard.py
 TOOLS = ROOT / "tools"
 WORK = TOOLS / "secret"
 ENTRIES = WORK / "entries.json"
@@ -33,10 +34,11 @@ WORDS = 1
 
 # Tabs, in order. Any other "Section" value found in Notion gets its own tab automatically, after these,
 # except the retired sections in DROPPED, which are never shown.
-SECTIONS = ["Summit log"]
+SECTIONS = ["Summit log", "Training"]   # "Training" is the dashboard built by tools/dashboard.py, not a Notion section
 DROPPED = {"Dreams", "Notes", "Wishlist", "Gear", "Thoughts"}   # Thoughts moved to the public thoughts.html (Nov 19, 2026)
 EMPTY = {
     "Summit log": "No summits published yet. Add a row in the Notion Summit Log with Section “Summit log” and tick Publish.",
+    "Training": "No training data yet. Run python3 tools/build.py first, and write tools/secret/health.json (see tools/SECRET.md).",
 }
 # COROS sport codes that can be a summit day (outdoor, on foot or ski)
 SUMMIT_SPORTS = {100: "Run", 102: "Trail run", 103: "Mountain climb", 104: "Hike", 500: "Ski", 501: "Ski touring", 900: "Walk"}
@@ -230,13 +232,19 @@ def render(entries):
         e["anchor"] = f"e-{slug(e.get('name') or 'entry')}-{i}"
         e["photos"] = parse_photo_keys(e.get("photo_keys"))
     entries.sort(key=lambda e: e.get("date") or "", reverse=True)
-    entries = [e for e in entries if e["section"] not in DROPPED]
+    entries = [e for e in entries if e["section"] not in DROPPED and e["section"] != "Training"]
     sections = SECTIONS + sorted({e["section"] for e in entries} - set(SECTIONS))
 
     panels = []
     for s in sections:
         sid = "v-" + slug(s)
         items = [e for e in entries if e["section"] == s]
+        if s == "Training":
+            import dashboard
+            dash = dashboard.render()
+            panels.append(f'<section class="v-panel v-panel--dash" id="{sid}" data-panel role="tabpanel" aria-labelledby="tab-{sid}" tabindex="0"{"" if s == sections[0] else " hidden"}>'
+                          f'{dash or "<p class=\"v-empty\">" + esc(EMPTY[s]) + "</p>"}</section>')
+            continue
         if s == "Summit log":
             head = (f'<p class="eyebrow">Summit log</p><h1>Summits.</h1>'
                     f'<p class="lede">{len(items)} logged{", newest first" if len(items) > 1 else ""}.</p>' if items else
