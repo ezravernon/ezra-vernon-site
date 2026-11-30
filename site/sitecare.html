@@ -205,6 +205,43 @@ html:has(.vault[open]){overflow:hidden}
 .v-body blockquote{margin:0 0 var(--s3);padding-left:var(--s2);border-left:2px solid #fff;color:#fff}
 .v-body code{font-size:.9em;background:#141414;padding:2px 6px;border-radius:4px}
 .vault-body .v-empty{border:1px dashed var(--v-line);border-radius:var(--radius);padding:var(--s4);max-width:none}
+/* Training dashboard (inside the secret section; built by tools/dashboard.py) */
+.v-panel--dash h2{margin-top:0}
+.d-block{padding-block:var(--s6);border-top:1px solid var(--v-line)}
+.vault-body .d-block > p{max-width:62ch}
+.vault-body .d-block h3{font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:var(--v-soft);margin:var(--s4) 0 var(--s1)}
+.d-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s2);margin:0 0 var(--s5)}
+.d-tiles--3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:var(--s3) 0}
+.d-tile{border:1px solid var(--v-line);border-radius:var(--radius);padding:var(--s2) var(--s2) var(--s2)}
+.d-tile dt{font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:var(--v-soft)}
+.d-tile dd{margin:var(--s1) 0 0;font-size:var(--step-3);font-weight:500;letter-spacing:-0.03em;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.d-tile dd small{font-size:var(--step--1);letter-spacing:0;color:var(--v-soft);font-weight:400}
+.vault-body .d-tile p{margin:var(--s1) 0 0;font-size:var(--step--1);line-height:1.5}
+.d-chart{display:block;width:100%;height:auto;margin-top:var(--s2);overflow:visible}
+.d-chart text,.d-cal text{fill:rgba(255,255,255,.5);font:11px var(--font-sans)}
+.d-chart title + *{pointer-events:none}
+.d-legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);padding:0;margin:var(--s2) 0 0}
+.vault-body .d-legend li{display:flex;align-items:center;gap:var(--s1);font-size:var(--step--1)}
+.d-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.d-ratio{list-style:none;display:flex;gap:3px;padding:0;margin:var(--s2) 0 0}
+.d-ratio li{flex:1;height:14px;border-radius:2px;background:rgba(95,196,190,calc(.1 + var(--r) * .9))}
+.vault-body .d-note{font-size:var(--step--1);color:rgba(255,255,255,.45);margin-top:var(--s2)}
+.d-scroll{overflow-x:auto;margin-top:var(--s2);padding-bottom:var(--s1)}
+.d-cal{display:block;max-width:none}
+.vault-body .d-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:var(--step--1);margin-top:var(--s2)}
+.d-key i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.d-key span{margin-left:var(--s1);color:rgba(255,255,255,.4)}
+.d-records{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s2);padding:0;margin:var(--s3) 0 0}
+.vault-body .d-records li{border:1px solid var(--v-line);border-radius:var(--radius);padding:var(--s2) var(--s3);font-size:var(--step--1);line-height:1.5}
+.d-records li.is-new{border-color:#5FC4BE}
+.vault-body .d-records p{margin:0}
+.vault-body .d-records .d-k{letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:var(--s1)}
+.d-k span{color:#000;background:#5FC4BE;border-radius:999px;padding:0 8px;letter-spacing:.08em}
+.vault-body .d-records .d-v{font-size:var(--step-2);font-weight:500;color:#fff;letter-spacing:-0.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+.d-table{border-collapse:collapse;width:100%;max-width:420px;margin-top:var(--s2);font-variant-numeric:tabular-nums}
+.d-table caption{text-align:left;font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:var(--v-soft);padding-bottom:var(--s1)}
+.d-table th,.d-table td{text-align:left;padding:var(--s1) 0;border-bottom:1px solid var(--v-line);font-weight:400;color:var(--v-soft)}
+.d-table td{text-align:right;color:#fff}
 .vault-body .v-stamp{margin-top:var(--s7);font-size:var(--step--1);color:rgba(255,255,255,.4)}
 /* Gentle reveal on scroll (only when JS runs and motion is allowed) */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease)}
@@ -246,23 +283,13 @@ html:has(.vault[open]){overflow:hidden}
 .sc-note{margin-top:var(--s4);color:var(--ink-soft);font-size:var(--step--1)}
 .sc-work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s6);align-items:center;margin-top:var(--s5)}
 @media (max-width:820px){.sc-work{grid-template-columns:1fr;gap:var(--s4)}}
-/* A drawn browser window standing in for a screenshot of the client's site */
-.sc-frame{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(30,42,39,.16);text-decoration:none;transition:transform var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
+/* Screenshot of the client's live site in a browser frame (images/k2kitchens-*.webp, taken Nov 30, 2026) */
+.sc-frame img{display:block;width:100%;height:auto}
+.sc-frame{display:block;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(30,42,39,.16);text-decoration:none;transition:transform var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
 .sc-frame:hover{transform:translateY(-4px);box-shadow:0 30px 70px rgba(30,42,39,.22)}
 .sc-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#E4DED4}
 .sc-bar i{width:10px;height:10px;border-radius:50%;background:rgba(30,42,39,.22)}
 .sc-bar span{margin-left:10px;flex:1;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 12px;font-size:.75rem;color:var(--ink-soft)}
-.k2{background:#F5F2EC;color:#2B2A27;padding:var(--s4) var(--s4) var(--s5)}
-.k2-nav{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s5)}
-.k2-nav b{font-family:var(--font-serif);font-weight:600;font-size:1.05rem;letter-spacing:0;text-transform:none}
-.k2-nav span{display:flex;gap:var(--s2);color:#6B665E}
-@media (max-width:520px){.k2-nav span{display:none}.k2{padding:var(--s3)}.k2-steps div{font-size:.55rem}}
-.k2-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s3);align-items:end}
-.k2-hero p{font-family:var(--font-serif);font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.1;margin:0 0 var(--s2);color:#2B2A27}
-.k2-hero small{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid #2B2A27;border-radius:999px;padding:6px 12px}
-.k2-pic{aspect-ratio:4/5;border-radius:6px;background:linear-gradient(180deg,#F8F6F1 0 38%,#9C4A37 38% 41%,#F8F6F1 41% 58%,#8A9A82 58% 100%)}
-.k2-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:var(--s4)}
-.k2-steps div{border-top:1px solid rgba(43,42,39,.3);padding-top:6px;font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;color:#6B665E}
 .sc-work dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin:var(--s3) 0 var(--s4);font-size:var(--step--1)}
 .sc-work dt{color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;font-weight:500}
 .sc-work dd{margin:0}
@@ -344,11 +371,7 @@ html:has(.vault[open]){overflow:hidden}
     <article class="sc-work reveal" aria-labelledby="w-k2">
       <a class="sc-frame" href="https://k2kitchens.ca/" rel="noopener" aria-label="Visit k2kitchens.ca (opens the live site)">
         <div class="sc-bar" aria-hidden="true"><i></i><i></i><i></i><span>k2kitchens.ca</span></div>
-        <div class="k2" aria-hidden="true">
-          <div class="k2-nav"><b>K2 Kitchens</b><span>Services · Gallery · Contact</span></div>
-          <div class="k2-hero"><div><p>Kitchens, baths and closets for the Sunshine Coast.</p><small>Start a conversation</small></div><div class="k2-pic"></div></div>
-          <div class="k2-steps"><div>Talk it through</div><div>Plan the space</div><div>Design &amp; install</div><div>Stay supported</div></div>
-        </div>
+        <img src="images/k2kitchens-1400.webp" srcset="images/k2kitchens-800.webp 800w, images/k2kitchens-1400.webp 1400w" sizes="(max-width:820px) 100vw, 640px" width="1400" height="803" loading="lazy" alt="The K2 Kitchens home page: a bright white kitchen with a sage green island, the K2 Kitchens logo and Start a conversation and See the gallery buttons">
       </a>
       <div>
         <p class="eyebrow">Past project</p>

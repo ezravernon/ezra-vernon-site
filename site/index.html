@@ -228,6 +228,43 @@ html:has(.vault[open]){overflow:hidden}
 .v-body blockquote{margin:0 0 var(--s3);padding-left:var(--s2);border-left:2px solid #fff;color:#fff}
 .v-body code{font-size:.9em;background:#141414;padding:2px 6px;border-radius:4px}
 .vault-body .v-empty{border:1px dashed var(--v-line);border-radius:var(--radius);padding:var(--s4);max-width:none}
+/* Training dashboard (inside the secret section; built by tools/dashboard.py) */
+.v-panel--dash h2{margin-top:0}
+.d-block{padding-block:var(--s6);border-top:1px solid var(--v-line)}
+.vault-body .d-block > p{max-width:62ch}
+.vault-body .d-block h3{font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:var(--v-soft);margin:var(--s4) 0 var(--s1)}
+.d-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s2);margin:0 0 var(--s5)}
+.d-tiles--3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:var(--s3) 0}
+.d-tile{border:1px solid var(--v-line);border-radius:var(--radius);padding:var(--s2) var(--s2) var(--s2)}
+.d-tile dt{font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:var(--v-soft)}
+.d-tile dd{margin:var(--s1) 0 0;font-size:var(--step-3);font-weight:500;letter-spacing:-0.03em;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.d-tile dd small{font-size:var(--step--1);letter-spacing:0;color:var(--v-soft);font-weight:400}
+.vault-body .d-tile p{margin:var(--s1) 0 0;font-size:var(--step--1);line-height:1.5}
+.d-chart{display:block;width:100%;height:auto;margin-top:var(--s2);overflow:visible}
+.d-chart text,.d-cal text{fill:rgba(255,255,255,.5);font:11px var(--font-sans)}
+.d-chart title + *{pointer-events:none}
+.d-legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);padding:0;margin:var(--s2) 0 0}
+.vault-body .d-legend li{display:flex;align-items:center;gap:var(--s1);font-size:var(--step--1)}
+.d-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.d-ratio{list-style:none;display:flex;gap:3px;padding:0;margin:var(--s2) 0 0}
+.d-ratio li{flex:1;height:14px;border-radius:2px;background:rgba(95,196,190,calc(.1 + var(--r) * .9))}
+.vault-body .d-note{font-size:var(--step--1);color:rgba(255,255,255,.45);margin-top:var(--s2)}
+.d-scroll{overflow-x:auto;margin-top:var(--s2);padding-bottom:var(--s1)}
+.d-cal{display:block;max-width:none}
+.vault-body .d-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:var(--step--1);margin-top:var(--s2)}
+.d-key i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.d-key span{margin-left:var(--s1);color:rgba(255,255,255,.4)}
+.d-records{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s2);padding:0;margin:var(--s3) 0 0}
+.vault-body .d-records li{border:1px solid var(--v-line);border-radius:var(--radius);padding:var(--s2) var(--s3);font-size:var(--step--1);line-height:1.5}
+.d-records li.is-new{border-color:#5FC4BE}
+.vault-body .d-records p{margin:0}
+.vault-body .d-records .d-k{letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;gap:var(--s1)}
+.d-k span{color:#000;background:#5FC4BE;border-radius:999px;padding:0 8px;letter-spacing:.08em}
+.vault-body .d-records .d-v{font-size:var(--step-2);font-weight:500;color:#fff;letter-spacing:-0.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+.d-table{border-collapse:collapse;width:100%;max-width:420px;margin-top:var(--s2);font-variant-numeric:tabular-nums}
+.d-table caption{text-align:left;font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:var(--v-soft);padding-bottom:var(--s1)}
+.d-table th,.d-table td{text-align:left;padding:var(--s1) 0;border-bottom:1px solid var(--v-line);font-weight:400;color:var(--v-soft)}
+.d-table td{text-align:right;color:#fff}
 .vault-body .v-stamp{margin-top:var(--s7);font-size:var(--step--1);color:rgba(255,255,255,.4)}
 /* Gentle reveal on scroll (only when JS runs and motion is allowed) */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease)}
