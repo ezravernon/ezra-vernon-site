@@ -129,6 +129,11 @@ main > .page-head:first-child{padding-top:calc(78px + var(--s7))}
 .site-footer p{margin:0;color:var(--ink-soft);font-size:var(--step--1)}
 .site-footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin:0;padding:0;font-size:var(--step--1)}
 .site-footer a{display:inline-block;padding-block:4px}
+.site-footer .sitemap{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3);align-items:start}
+.site-footer .sitemap h2{font:500 var(--step--1)/1.4 var(--font-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 var(--s1)}
+.site-footer .sitemap ul{display:block}
+.site-footer .sitemap a{color:var(--ink);text-decoration:none}
+.site-footer .sitemap a:hover,.site-footer .sitemap a[aria-current="page"]{color:var(--accent);text-decoration:underline}
 .site-footer .legal{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}
 .site-footer .legal a{color:var(--ink-soft)}
 .site-footer .legal a:hover,.site-footer .legal a[aria-current="page"]{color:var(--ink)}
@@ -323,6 +328,7 @@ NAV = [
     ("Writing", [("quotes.html", "Quotes", "Late-night reminders"),
                  ("thoughts.html", "Thoughts", "What\u2019s on my mind")]),
     ("gallery.html", "Gallery"),
+    ("sitecare.html", "SiteCare"),
 ]
 
 
@@ -356,9 +362,19 @@ def header(current):
 LEGAL = [("privacy.html", "Privacy"), ("terms.html", "Terms"), ("cookies.html", "Cookies"), ("accessibility.html", "Accessibility")]
 
 
+# Footer site map: every page on the site, grouped. Add new pages here as well as to NAV.
+SITEMAP = [("Explore", [("index.html", "Home"), ("gallery.html", "Gallery"), ("socials.html", "Socials"), ("links.html", "Links")]),
+           ("Adventures", [("dreams.html", "Dreams"), ("sidequests.html", "Sidequests"), ("training.html", "Training")]),
+           ("Writing", [("quotes.html", "Quotes"), ("thoughts.html", "Thoughts")]),
+           ("Work", [("sitecare.html", "SiteCare websites")])]
+
+
 def footer(current):
-    legal = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{l}</a></li>' for h, l in LEGAL)
-    return FOOTER.replace("{legal}", legal)
+    def li(h, l):
+        return f'<li><a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{l}</a></li>'
+    legal = "".join(li(h, l) for h, l in LEGAL)
+    sitemap = "".join(f'<div><h2>{g}</h2><ul>{"".join(li(h, l) for h, l in items)}</ul></div>' for g, items in SITEMAP)
+    return FOOTER.replace("{legal}", legal).replace("{sitemap}", sitemap)
 
 
 FOOTER = """<footer class="site-footer">
@@ -370,6 +386,7 @@ FOOTER = """<footer class="site-footer">
       <li><a href="https://strava.app.link/lBou8jZCg7b" rel="noopener">Strava</a></li>
     </ul>
   </div>
+  <nav class="wrap sitemap" aria-label="All pages">{sitemap}</nav>
   <nav class="wrap legal" aria-label="Legal">
     <ul>{legal}</ul>
   </nav>
@@ -434,7 +451,7 @@ def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_com
 # ---------------------------------------------------------------- HOME
 HOME_COMMENT = """<!--
 HANDOVER NOTES — Ezra Vernon personal site (v1, 2026-11-08)
-Pages: index.html (Home), dreams.html, sidequests.html, quotes.html, thoughts.html, training.html, socials.html, 404.html; photos in images/.
+Pages: index.html (Home), dreams.html, sidequests.html, quotes.html, thoughts.html, training.html, gallery.html, sitecare.html (Ezra's SiteCare website business), socials.html, 404.html; photos in images/.
 Thoughts: thoughts.html is built from tools/thoughts/thoughts.json, filled from Ezra's Notion "Thoughts" database by the Saturday update (rows with Hide ticked are left out).
 Policies: privacy.html, terms.html, cookies.html, accessibility.html, linked from the footer of every page.
 Training data: data/activities.json + the log on training.html, generated from Ezra's COROS history (date, sport, time, distance, own titles only;
@@ -1005,10 +1022,153 @@ s_body = """<section class="page-head">
 page("socials.html", "Socials — Ezra Vernon",
      "Find Ezra Vernon on Instagram, LinkedIn and Strava.", s_body, s_css)
 
+# ---------------------------------------------------------------- SITECARE (Ezra's website business)
+# Contact is a plain mailto link (no form), so the Privacy page stays accurate. Prices come from Ezra (Nov 2026).
+# To add a past project: copy a <article class="sc-work"> block in SC_WORK.
+SC_EMAIL = "sitecarevictoria@gmail.com"
+sc_css = """
+.sc-head .btns{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s4)}
+.sc-head h1{max-width:16ch}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s4);margin-top:var(--s5)}
+.sc-card{border-top:2px solid var(--accent);padding-top:var(--s3)}
+.sc-card h3{margin-bottom:var(--s2)}
+.sc-card p{font-size:var(--step-0);color:var(--ink-soft);margin:0}
+.sc-steps{list-style:none;counter-reset:step;margin:var(--s5) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
+.sc-steps li{counter-increment:step}
+.sc-steps li::before{content:counter(step,decimal-leading-zero);display:block;font-family:var(--font-serif);font-size:var(--step-4);line-height:1;color:var(--accent);margin-bottom:var(--s2)}
+.sc-steps b{display:block;font-family:var(--font-serif);font-weight:400;font-size:var(--step-2);line-height:1.2;margin-bottom:var(--s1)}
+.sc-steps span{color:var(--ink-soft)}
+.sc-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s4);margin-top:var(--s5)}
+.sc-price{background:var(--base);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s5) var(--s4);box-shadow:var(--shadow)}
+.sc-price .eyebrow{margin-bottom:var(--s1)}
+.sc-price .amt{font-family:var(--font-serif);font-size:clamp(var(--step-4),5vw,var(--step-5));line-height:1;margin:0 0 var(--s1)}
+.sc-price .per{color:var(--ink-soft);margin-bottom:var(--s3)}
+.sc-price ul{margin:0;padding-left:1.2em}
+.sc-price li{margin-bottom:var(--s1)}
+.sc-note{margin-top:var(--s4);color:var(--ink-soft);font-size:var(--step--1)}
+.sc-work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s6);align-items:center;margin-top:var(--s5)}
+@media (max-width:820px){.sc-work{grid-template-columns:1fr;gap:var(--s4)}}
+/* A drawn browser window standing in for a screenshot of the client's site */
+.sc-frame{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(30,42,39,.16);text-decoration:none;transition:transform var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
+.sc-frame:hover{transform:translateY(-4px);box-shadow:0 30px 70px rgba(30,42,39,.22)}
+.sc-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#E4DED4}
+.sc-bar i{width:10px;height:10px;border-radius:50%;background:rgba(30,42,39,.22)}
+.sc-bar span{margin-left:10px;flex:1;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 12px;font-size:.75rem;color:var(--ink-soft)}
+.k2{background:#F5F2EC;color:#2B2A27;padding:var(--s4) var(--s4) var(--s5)}
+.k2-nav{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--s5)}
+.k2-nav b{font-family:var(--font-serif);font-weight:600;font-size:1.05rem;letter-spacing:0;text-transform:none}
+.k2-nav span{display:flex;gap:var(--s2);color:#6B665E}
+@media (max-width:520px){.k2-nav span{display:none}.k2{padding:var(--s3)}.k2-steps div{font-size:.55rem}}
+.k2-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s3);align-items:end}
+.k2-hero p{font-family:var(--font-serif);font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.1;margin:0 0 var(--s2);color:#2B2A27}
+.k2-hero small{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid #2B2A27;border-radius:999px;padding:6px 12px}
+.k2-pic{aspect-ratio:4/5;border-radius:6px;background:linear-gradient(180deg,#F8F6F1 0 38%,#9C4A37 38% 41%,#F8F6F1 41% 58%,#8A9A82 58% 100%)}
+.k2-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:var(--s4)}
+.k2-steps div{border-top:1px solid rgba(43,42,39,.3);padding-top:6px;font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;color:#6B665E}
+.sc-work dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin:var(--s3) 0 var(--s4);font-size:var(--step--1)}
+.sc-work dt{color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;font-weight:500}
+.sc-work dd{margin:0}
+.sc-cta{background:var(--ink);color:var(--base);text-align:center}
+.sc-cta h2{color:var(--base);max-width:20ch;margin-inline:auto}
+.sc-cta p{margin-inline:auto;color:rgba(246,243,238,.78)}
+.sc-cta .btn{background:var(--base);color:var(--ink);border-color:var(--base);margin-top:var(--s2)}
+.sc-cta .btn:hover{background:#fff;color:var(--ink)}
+.sc-cta a:not(.btn){color:var(--base)}
+.sc-cta :focus-visible{outline-color:var(--base)}
+"""
+SC_WORK = """<article class="sc-work reveal" aria-labelledby="w-k2">
+      <a class="sc-frame" href="https://k2kitchens.ca/" rel="noopener" aria-label="Visit k2kitchens.ca (opens the live site)">
+        <div class="sc-bar" aria-hidden="true"><i></i><i></i><i></i><span>k2kitchens.ca</span></div>
+        <div class="k2" aria-hidden="true">
+          <div class="k2-nav"><b>K2 Kitchens</b><span>Services · Gallery · Contact</span></div>
+          <div class="k2-hero"><div><p>Kitchens, baths and closets for the Sunshine Coast.</p><small>Start a conversation</small></div><div class="k2-pic"></div></div>
+          <div class="k2-steps"><div>Talk it through</div><div>Plan the space</div><div>Design &amp; install</div><div>Stay supported</div></div>
+        </div>
+      </a>
+      <div>
+        <p class="eyebrow">Past project</p>
+        <h3 id="w-k2">K2 Kitchens</h3>
+        <p>A cabinetry company on the Sunshine Coast that designs and installs kitchen, bathroom and closet cabinets. The site walks people through their four-step process, shows finished work in a project gallery, and makes it one tap to call or email.</p>
+        <dl><dt>Business</dt><dd>Cabinetry, Sunshine Coast, BC</dd><dt>Pages</dt><dd>Home, Services, Gallery, Contact</dd><dt>Style</dt><dd>Warm, calm and photo-led</dd></dl>
+        <a class="btn btn--ghost" href="https://k2kitchens.ca/" rel="noopener">Visit k2kitchens.ca <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>"""
+sc_body = f"""<section class="page-head sc-head">
+  <div class="wrap reveal">
+    <p class="eyebrow">SiteCare · Websites for Victoria businesses</p>
+    <h1>Good websites for local businesses.</h1>
+    <p class="lede">I build websites for businesses around Victoria that don’t have one, or have one that isn’t doing them any favours. Then I look after it every month, so you can get back to running your business.</p>
+    <div class="btns"><a class="btn" href="mailto:{SC_EMAIL}?subject=Website%20for%20my%20business">Email me</a><a class="btn btn--ghost" href="#work">See past work</a></div>
+  </div>
+</section>
+
+<section class="section section--tint" aria-labelledby="what">
+  <div class="wrap">
+    <p class="eyebrow">What I do</p>
+    <h2 id="what">Built for you, then looked after.</h2>
+    <div class="sc-grid">
+      <div class="sc-card reveal"><h3>Build</h3><p>A clean, fast site designed around your business, not a template. It looks right on phones first, loads quickly and is easy for everyone to use.</p></div>
+      <div class="sc-card reveal"><h3>Care</h3><p>A monthly plan where I keep the site running and up to date: new hours, menus, photos and prices, plus regular checks that everything still works.</p></div>
+      <div class="sc-card reveal"><h3>Local</h3><p>I’m based in Victoria and work with businesses in Saanich, Oak Bay, Esquimalt, Langford, Sidney and nearby. You deal with me directly, start to finish.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how">Four simple steps.</h2>
+    <ol class="sc-steps">
+      <li class="reveal"><b>Talk it through</b><span>Tell me about your business, your customers and what you want the site to do.</span></li>
+      <li class="reveal"><b>First version</b><span>I build a first version of your site for you to look over.</span></li>
+      <li class="reveal"><b>Refine</b><span>We change what needs changing. Nothing goes live until you approve it.</span></li>
+      <li class="reveal"><b>Launch &amp; care</b><span>Your site goes live, and I keep it running and up to date each month.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tint" aria-labelledby="pricing">
+  <div class="wrap">
+    <p class="eyebrow">Pricing</p>
+    <h2 id="pricing">Simple, upfront prices.</h2>
+    <div class="sc-prices">
+      <div class="sc-price reveal"><p class="eyebrow">Website build</p><p class="amt">$500–$1,000</p><p class="per">One time, depending on the size of the site</p>
+        <ul><li>Designed around your business</li><li>Phone-friendly, fast and accessible</li><li>You approve it before it goes live</li></ul></div>
+      <div class="sc-price reveal"><p class="eyebrow">Monthly care</p><p class="amt">$50–$100</p><p class="per">Per month</p>
+        <ul><li>Updates to hours, menus, photos and text</li><li>Regular checks that everything works</li><li>One person to call when you need a change</li></ul></div>
+    </div>
+    <p class="sc-note">Prices in Canadian dollars. You’ll get an exact quote before any work starts.</p>
+  </div>
+</section>
+
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <p class="eyebrow">Past work</p>
+    <h2 id="work-title">Recent projects.</h2>
+    {SC_WORK}
+  </div>
+</section>
+
+<section class="section sc-cta" aria-labelledby="cta">
+  <div class="wrap reveal">
+    <h2 id="cta">Does your business need a better website?</h2>
+    <p>Send me a quick email with your business name and what you’re after. I’ll get back to you within a couple of days.</p>
+    <a class="btn" href="mailto:{SC_EMAIL}?subject=Website%20for%20my%20business">{SC_EMAIL}</a>
+  </div>
+</section>"""
+page("sitecare.html", "SiteCare websites for Victoria businesses — Ezra Vernon",
+     "SiteCare: Ezra Vernon builds and looks after websites for local businesses in Victoria, BC. Builds from $500, monthly care from $50.",
+     sc_body, sc_css,
+     jsonld={"@context": "https://schema.org", "@type": "ProfessionalService", "name": "SiteCare",
+             "description": "Website design, build and monthly care for local businesses.",
+             "founder": {"@type": "Person", "name": "Ezra Vernon"}, "email": SC_EMAIL, "priceRange": "$50–$1,000",
+             "areaServed": ["Victoria, BC", "Saanich", "Oak Bay", "Esquimalt", "Langford", "Sidney"],
+             "address": {"@type": "PostalAddress", "addressLocality": "Victoria", "addressRegion": "BC", "addressCountry": "CA"}})
+
 # ---------------------------------------------------------------- LEGAL (privacy, terms, cookies, accessibility)
 # POLICY_UPDATED is written by hand: change it only when the wording of a policy changes, so the weekly rebuild leaves these pages untouched.
 # If the site ever gains analytics, ads, embeds, a contact form or accounts, the Privacy and Cookie pages must be rewritten first.
-POLICY_UPDATED = "November 14, 2026"
+POLICY_UPDATED = "November 30, 2026"
 legal_css = """
 .legal-head .updated{font-size:var(--step--1);color:var(--ink-soft);margin:0}
 .prose{padding-block:0 var(--s7)}
@@ -1079,6 +1239,7 @@ legal_page("privacy.html", "Privacy policy",
 
     <h2>Links and getting in touch</h2>
     <p>This site links to other sites, including Instagram, LinkedIn and Strava. Once you follow a link, or message me on one of those platforms, that platform’s own privacy policy applies. I use what you send me only to reply to you.</p>
+    <p>The <a href="sitecare.html">SiteCare page</a> has an email link (sitecarevictoria@gmail.com). Clicking it opens your own email app; nothing is sent through this site. If you email me, I use your message and address only to reply and to talk about your project, and I don’t add you to any mailing list. My email is handled by Gmail (Google). Ask me any time and I will delete our emails.</p>
 
     <h2>Where information is processed</h2>
     <p>Vercel and Google run servers in the United States and other countries, so the technical information described above may be processed outside Canada and be subject to the laws of those places.</p>
@@ -1087,7 +1248,7 @@ legal_page("privacy.html", "Privacy policy",
     <ul>
       <li>You can browse every public page without giving any information about yourself.</li>
       <li>Because I don’t hold personal information about visitors, there is nothing for me to look up, correct or delete. Requests about server or font logs go to Vercel or Google.</li>
-      <li>If you have messaged me through a social platform, you can delete that conversation there, or ask me to delete my copy.</li>
+      <li>If you have messaged me through a social platform, you can delete that conversation there, or ask me to delete my copy. The same goes for emails you send me.</li>
     </ul>
 
     <h2>Changes</h2>

@@ -129,6 +129,11 @@ main > .page-head:first-child{padding-top:calc(78px + var(--s7))}
 .site-footer p{margin:0;color:var(--ink-soft);font-size:var(--step--1)}
 .site-footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin:0;padding:0;font-size:var(--step--1)}
 .site-footer a{display:inline-block;padding-block:4px}
+.site-footer .sitemap{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3);align-items:start}
+.site-footer .sitemap h2{font:500 var(--step--1)/1.4 var(--font-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 var(--s1)}
+.site-footer .sitemap ul{display:block}
+.site-footer .sitemap a{color:var(--ink);text-decoration:none}
+.site-footer .sitemap a:hover,.site-footer .sitemap a[aria-current="page"]{color:var(--accent);text-decoration:underline}
 .site-footer .legal{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}
 .site-footer .legal a{color:var(--ink-soft)}
 .site-footer .legal a:hover,.site-footer .legal a[aria-current="page"]{color:var(--ink)}
@@ -238,7 +243,7 @@ html:has(.vault[open]){overflow:hidden}
     <a class="brand" href="index.html"><img src="images/logo-240.webp" width="56" height="32" alt="">Ezra Vernon</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <ul><li><a href="index.html">Home</a></li><li class="nav-group"><button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-adventures">Adventures</button><ul class="nav-sub" id="nav-adventures"><li><a href="dreams.html">Dreams</a></li><li><a href="sidequests.html">Sidequests</a></li><li><a href="training.html">Training</a></li></ul></li><li class="nav-group"><button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-writing">Writing</button><ul class="nav-sub" id="nav-writing"><li><a href="quotes.html">Quotes</a></li><li><a href="thoughts.html">Thoughts</a></li></ul></li><li><a href="gallery.html">Gallery</a></li><li class="nav-signin-item"><button class="nav-signin signin-btn" type="button" aria-haspopup="dialog" aria-controls="signin">Sign in</button></li><li><a class="btn" href="socials.html" aria-current="page">Socials</a></li></ul>
+      <ul><li><a href="index.html">Home</a></li><li class="nav-group"><button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-adventures">Adventures</button><ul class="nav-sub" id="nav-adventures"><li><a href="dreams.html">Dreams</a></li><li><a href="sidequests.html">Sidequests</a></li><li><a href="training.html">Training</a></li></ul></li><li class="nav-group"><button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-writing">Writing</button><ul class="nav-sub" id="nav-writing"><li><a href="quotes.html">Quotes</a></li><li><a href="thoughts.html">Thoughts</a></li></ul></li><li><a href="gallery.html">Gallery</a></li><li><a href="sitecare.html">SiteCare</a></li><li class="nav-signin-item"><button class="nav-signin signin-btn" type="button" aria-haspopup="dialog" aria-controls="signin">Sign in</button></li><li><a class="btn" href="socials.html" aria-current="page">Socials</a></li></ul>
     </nav>
   </div>
 </header>
@@ -269,6 +274,7 @@ html:has(.vault[open]){overflow:hidden}
       <li><a href="https://strava.app.link/lBou8jZCg7b" rel="noopener">Strava</a></li>
     </ul>
   </div>
+  <nav class="wrap sitemap" aria-label="All pages"><div><h2>Explore</h2><ul><li><a href="index.html">Home</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="socials.html" aria-current="page">Socials</a></li><li><a href="links.html">Links</a></li></ul></div><div><h2>Adventures</h2><ul><li><a href="dreams.html">Dreams</a></li><li><a href="sidequests.html">Sidequests</a></li><li><a href="training.html">Training</a></li></ul></div><div><h2>Writing</h2><ul><li><a href="quotes.html">Quotes</a></li><li><a href="thoughts.html">Thoughts</a></li></ul></div><div><h2>Work</h2><ul><li><a href="sitecare.html">SiteCare websites</a></li></ul></div></nav>
   <nav class="wrap legal" aria-label="Legal">
     <ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="cookies.html">Cookies</a></li><li><a href="accessibility.html">Accessibility</a></li></ul>
   </nav>
