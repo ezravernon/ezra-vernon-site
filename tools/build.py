@@ -219,7 +219,17 @@ html:has(.vault[open]){overflow:hidden}
 .vault-body .d-tile p{margin:var(--s1) 0 0;font-size:var(--step--1);line-height:1.5}
 .d-chart{display:block;width:100%;height:auto;overflow:visible}
 .d-chart text,.d-cal text{fill:rgba(255,255,255,.5);font:11px var(--font-sans)}
-.d-chart title + *{pointer-events:none}
+/* Chart hover: each column is a .d-hov group; its .d-on parts (dots, guide line, bright bar, number box) show on hover/focus */
+.d-hov{outline:none;cursor:crosshair}
+.d-hov .d-on{opacity:0;pointer-events:none;transition:opacity 100ms linear}
+.d-hov:hover .d-on,.d-hov:focus .d-on{opacity:1}
+.d-hov:focus-visible .d-hit{stroke:rgba(255,255,255,.5)}
+.d-bar{fill:rgba(255,255,255,.62)}
+.d-bar.is-now{fill:#5FC4BE}
+.d-bar-hl{fill:#fff}
+.d-tip rect{fill:#111;stroke:rgba(255,255,255,.28)}
+.d-chart .d-tip text{fill:#fff;font:12px var(--font-sans);font-variant-numeric:tabular-nums}
+.d-chart .d-tip text.d-tip-h{fill:rgba(255,255,255,.6)}
 .d-legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);padding:0;margin:var(--s2) 0 0}
 .vault-body .d-legend li{display:flex;align-items:center;gap:var(--s1);font-size:var(--step--1)}
 .d-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
@@ -1151,14 +1161,13 @@ sc_body = f"""<section class="page-head sc-head">
   </div>
 </section>
 
-<section class="section section--tint" aria-labelledby="pricing">
+<section class="section section--tint" aria-label="Pricing">
   <div class="wrap">
     <p class="eyebrow">Pricing</p>
-    <h2 id="pricing">Simple, upfront prices.</h2>
     <div class="sc-prices">
       <div class="sc-price reveal"><p class="eyebrow">Website build</p><p class="amt">$500–$1,000</p><p class="per">One time, depending on the size of the site</p>
         <ul><li>Designed around your business</li><li>Phone-friendly, fast and accessible</li><li>You approve it before it goes live</li></ul></div>
-      <div class="sc-price reveal"><p class="eyebrow">Monthly care</p><p class="amt">$50–$100</p><p class="per">Per month</p>
+      <div class="sc-price reveal"><p class="eyebrow">Monthly care</p><p class="amt">$100–$200</p><p class="per">Per month</p>
         <ul><li>Updates to hours, menus, photos and text</li><li>Regular checks that everything works</li><li>One person to call when you need a change</li></ul></div>
     </div>
     <p class="sc-note">Prices in Canadian dollars. You’ll get an exact quote before any work starts.</p>
@@ -1181,11 +1190,11 @@ sc_body = f"""<section class="page-head sc-head">
   </div>
 </section>"""
 page("sitecare.html", "SiteCare websites for Victoria businesses — Ezra Vernon",
-     "SiteCare: Ezra Vernon builds and looks after websites for local businesses in Victoria, BC. Builds from $500, monthly care from $50.",
+     "SiteCare: Ezra Vernon builds and looks after websites for local businesses in Victoria, BC. Builds from $500, monthly care from $100.",
      sc_body, sc_css,
      jsonld={"@context": "https://schema.org", "@type": "ProfessionalService", "name": "SiteCare",
              "description": "Website design, build and monthly care for local businesses.",
-             "founder": {"@type": "Person", "name": "Ezra Vernon"}, "email": SC_EMAIL, "priceRange": "$50–$1,000",
+             "founder": {"@type": "Person", "name": "Ezra Vernon"}, "email": SC_EMAIL, "priceRange": "$100–$1,000",
              "areaServed": ["Victoria, BC", "Saanich", "Oak Bay", "Esquimalt", "Langford", "Sidney"],
              "address": {"@type": "PostalAddress", "addressLocality": "Victoria", "addressRegion": "BC", "addressCountry": "CA"}})
 

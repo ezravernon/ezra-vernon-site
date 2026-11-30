@@ -44,8 +44,18 @@ def monday(d):
 
 
 # ------------------------------------------------------------------ small SVG helpers
-def line_chart(series, label, unit, band=None, height=200, ymin=None, ymax=None, fmt=lambda v: f"{v:.0f}"):
-    """series: list of (name, colour, [(date, value)], dashed). band: [(date, lo, hi)] drawn behind."""
+def svg_tip(x, lines, W, T):
+    """Tooltip box (hidden until its hover group is hovered or focused; CSS in build.py: .d-hov / .d-on)."""
+    w = max(len(l) for l in lines) * 6.6 + 20
+    h = 18 * len(lines) + 10
+    tx = x + 12 if x + 12 + w <= W else x - 12 - w
+    rows = "".join(f'<text x="{tx + 10:.1f}" y="{T + 20 + 18 * i}"{" class=\"d-tip-h\"" if i == 0 else ""}>{esc(l)}</text>' for i, l in enumerate(lines))
+    return f'<g class="d-on d-tip"><rect x="{tx:.1f}" y="{T + 2}" width="{w:.0f}" height="{h}" rx="6"/>{rows}</g>'
+
+
+def line_chart(series, label, unit, band=None, height=200, ymin=None, ymax=None, fmt=lambda v: f"{v:.0f}", extra=None):
+    """series: list of (name, colour, [(date, value)], dashed). band: [(date, lo, hi)] drawn behind.
+    Hovering anywhere over a day shows a dot on each line and a box with the exact numbers; extra = {date: [more lines]}."""
     W, H, L, R, T, B = 720, height, 40, 12, 14, 26
     pts = [p for _, _, s, _ in series for p in s]
     if not pts:
@@ -67,7 +77,7 @@ def line_chart(series, label, unit, band=None, height=200, ymin=None, ymax=None,
                  f'<text x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{fmt(v)}</text>')
     # month ticks
     d = x0.replace(day=1)
-    while d <= x1:
+    while d <= x1 and span > 45:
         if d >= x0:
             g.append(f'<text x="{X(d):.1f}" y="{H - 6}" text-anchor="middle">{d:%b}</text>')
         d = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
@@ -82,9 +92,25 @@ def line_chart(series, label, unit, band=None, height=200, ymin=None, ymax=None,
         path = " ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in s)
         g.append(f'<polyline points="{path}" fill="none" stroke="{col}" stroke-width="{1.5 if dashed else 2}"'
                  f'{" stroke-dasharray=\"4 4\"" if dashed else ""} stroke-linejoin="round" stroke-linecap="round"/>')
-        if not dashed:
-            for d, v in s:
-                g.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="7" fill="transparent"><title>{nice(d)}: {fmt(v)} {unit} ({name})</title></circle>')
+    # hover columns, one per day that has data
+    days = sorted({D(d) for _, _, s, _ in series for d, _ in s})
+    lookup = [(name, col, {D(d): v for d, v in s}) for name, col, s, _ in series]
+    u = f" {unit}" if unit else ""
+    for i, d in enumerate(days):
+        x = X(d)
+        left = (X(days[i - 1]) + x) / 2 if i else L
+        right = (X(days[i + 1]) + x) / 2 if i < len(days) - 1 else W - R
+        lines = [nice(d, True)]
+        dots = []
+        for name, col, vals in lookup:
+            if d in vals:
+                lines.append(f"{name}: {fmt(vals[d])}{u}")
+                dots.append(f'<circle cx="{x:.1f}" cy="{Y(vals[d]):.1f}" r="4.5" fill="{col}" stroke="#000" stroke-width="2"/>')
+        lines += (extra or {}).get(d.isoformat(), [])
+        g.append(f'<g class="d-hov" tabindex="0" aria-label="{esc(", ".join(lines))}">'
+                 f'<rect class="d-hit" x="{left:.1f}" y="{T}" width="{max(right - left, 1):.1f}" height="{H - T - B}" fill="transparent"/>'
+                 f'<g class="d-on"><line x1="{x:.1f}" x2="{x:.1f}" y1="{T}" y2="{H - B}" stroke="rgba(255,255,255,.35)"/>{"".join(dots)}</g>'
+                 f'{svg_tip(x, lines, W, T)}</g>')
     return f'<div class="d-scroll"><svg class="d-chart" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">{"".join(g)}</svg></div>'
 
 
@@ -103,13 +129,20 @@ def bar_chart(bars, label, unit, height=200, fmt=lambda v: f"{v:g}", ref=None, r
         v = step * i
         g.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>'
                  f'<text x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{fmt(v)}</text>')
+    hov = []
     for i, (tick, v, tip, hl) in enumerate(bars):
         x = L + i * bw + bw * .18
-        g.append(f'<g><rect x="{x:.1f}" y="{Y(v):.1f}" width="{bw * .64:.1f}" height="{Y(0) - Y(v):.1f}" rx="3" fill="{TEAL if hl else "rgba(255,255,255,.7)"}"/>'
-                 f'<rect x="{L + i * bw:.1f}" y="{T}" width="{bw:.1f}" height="{H - T - B}" fill="transparent"><title>{esc(tip)}</title></rect>'
-                 f'<text x="{L + i * bw + bw / 2:.1f}" y="{H - 6}" text-anchor="middle">{esc(tick)}</text></g>')
+        g.append(f'<rect class="d-bar{" is-now" if hl else ""}" data-i="{i}" x="{x:.1f}" y="{Y(v):.1f}" width="{bw * .64:.1f}" height="{Y(0) - Y(v):.1f}" rx="3"/>'
+                 f'<text x="{L + i * bw + bw / 2:.1f}" y="{H - 6}" text-anchor="middle">{esc(tick)}</text>')
+        lines = tip if isinstance(tip, list) else [tip]
+        # hovering a column draws a bright copy of its bar on top, plus the exact numbers
+        hov.append(f'<g class="d-hov" tabindex="0" aria-label="{esc(", ".join(lines))}">'
+                   f'<rect class="d-hit" x="{L + i * bw:.1f}" y="{T}" width="{bw:.1f}" height="{H - T - B}" fill="transparent"/>'
+                   f'<rect class="d-on d-bar-hl" x="{x - 2:.1f}" y="{Y(v) - 2:.1f}" width="{bw * .64 + 4:.1f}" height="{Y(0) - Y(v) + 2:.1f}" rx="4"/>'
+                   f'{svg_tip(x + bw * .64, lines, W, T)}</g>')
     if ref:
-        g.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(ref):.1f}" y2="{Y(ref):.1f}" stroke="{TEAL}" stroke-width="1.5" stroke-dasharray="5 4"><title>{esc(ref_label)}</title></line>')
+        g.append(f'<line x1="{L}" x2="{W - R}" y1="{Y(ref):.1f}" y2="{Y(ref):.1f}" stroke="{TEAL}" stroke-width="1.5" stroke-dasharray="5 4"/>')
+    g += hov
     return f'<div class="d-scroll"><svg class="d-chart" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">{"".join(g)}</svg></div>'
 
 
@@ -160,12 +193,13 @@ def recovery(h, today):
             roll.append((d, statistics.mean(win)))
         out.append(block("Resting heart rate", f"Last {len(rhr)} readings. A rising trend can mean fatigue, illness or stress; a slow drift down usually means fitness.",
                          legend([("Daily", "rgba(255,255,255,.55)", False), ("7-day average", TEAL, False)]) +
-                         line_chart([("daily", SOFT, rhr, True), ("7-day average", TEAL, roll, False)], "Resting heart rate by day", "bpm")))
+                         line_chart([("Daily", SOFT, rhr, True), ("7-day average", TEAL, roll, False)], "Resting heart rate by day", "bpm")))
     if hrv:
         out.append(block("Sleep HRV", "Overnight heart-rate variability against COROS's normal range for you (shaded). Nights below the band are worth an easier day.",
                          legend([("Nightly average", TEAL, False), ("Baseline", WHITE, True)]) +
-                         line_chart([("nightly", TEAL, [(d, v[0]) for d, v in hrv], False), ("baseline", WHITE, [(d, v[3]) for d, v in hrv], True)],
-                                    "Sleep HRV by night with normal range", "ms", band=[(d, v[1], v[2]) for d, v in hrv])))
+                         line_chart([("Nightly", TEAL, [(d, v[0]) for d, v in hrv], False), ("Baseline", WHITE, [(d, v[3]) for d, v in hrv], True)],
+                                    "Sleep HRV by night with normal range", "ms", band=[(d, v[1], v[2]) for d, v in hrv],
+                                    extra={d: [f"Normal range: {v[1]}–{v[2]} ms"] for d, v in hrv})))
     if sleep:
         recent = [v for d, v in sleep if (today - D(d)).days < 28]
         avg_h = statistics.mean(m for _, m in recent) / 60 if recent else 0
@@ -173,15 +207,21 @@ def recovery(h, today):
         weeks = {}
         for d, (s, m) in sleep:
             weeks.setdefault(monday(D(d)), []).append(m)
-        bars = [(f"{w:%b} {w.day}", statistics.mean(v) / 60, f"Week of {nice(w)}: {statistics.mean(v) / 60:.1f} h a night ({len(v)} nights)", w == monday(today))
+        sc = {}
+        for d, (s_, m) in sleep:
+            sc.setdefault(monday(D(d)), []).append(s_)
+        bars = [(f"{w:%b} {w.day}", statistics.mean(v) / 60,
+                 [f"Week of {nice(w, True)}", f"Asleep: {hm(statistics.mean(v) * 60)} a night", f"Sleep score: {statistics.mean(sc[w]):.0f}", f"{len(v)} nights recorded"],
+                 w == monday(today))
                 for w, v in sorted(weeks.items())]
         out.append(block("Sleep", f"Average hours asleep per night, by week. Last 4 weeks: <b>{avg_h:.1f} h</b> a night, average score <b>{avg_s:.0f}</b>.",
                          legend([("This week", TEAL, False), ("8 hours", TEAL, True)]) + bar_chart(bars[-13:], "Average hours of sleep per night by week", "h", ref=8, ref_label="8 h")))
     if load:
         out.append(block("Training load", "Short-term (acute) against long-term (chronic) load from COROS. A ratio around 0.8–1.5 is building; well under 0.8 is backing off; far above 1.5 is a jump.",
                          legend([("Short-term", TEAL, False), ("Long-term", WHITE, True)]) +
-                         line_chart([("short-term", TEAL, [(d, v[0]) for d, v in load], False), ("long-term", WHITE, [(d, v[1]) for d, v in load], True)],
-                                    "Short-term and long-term training load by day", "", ymin=0) +
+                         line_chart([("Short-term", TEAL, [(d, v[0]) for d, v in load], False), ("Long-term", WHITE, [(d, v[1]) for d, v in load], True)],
+                                    "Short-term and long-term training load by day", "", ymin=0,
+                                    extra={d: [f"Ratio: {v[2]:.2f}", v[3]] for d, v in load}) +
                          '<ol class="d-ratio">' + "".join(
                              f'<li title="{nice(d)}: ratio {v[2]:.2f}, {esc(v[3])}" style="--r:{min(v[2], 1.6) / 1.6:.2f}"><span class="vh">{nice(d)}: {v[2]:.2f}, {esc(v[3])}</span></li>'
                              for d, v in load) + "</ol>",
@@ -341,8 +381,9 @@ def weekly(acts, today):
     avg_km = statistics.mean(tot[w]["km"] for w in prev4)
     cur = tot[this]
     days_in = (today - this).days + 1
-    bars = [(f"{w:%b} {w.day}", tot[w]["s"] / 3600, f"Week of {nice(w)}: {hm(tot[w]['s'])}, {tot[w]['km']:.1f} km running, {tot[w]['n']} activities", w == this) for w in weeks]
-    km_bars = [(f"{w:%b} {w.day}", tot[w]["km"], f"Week of {nice(w)}: {tot[w]['km']:.1f} km running", w == this) for w in weeks]
+    wk = lambda w: f"Week of {nice(w, True)}" + (" (so far)" if w == this else "")
+    bars = [(f"{w:%b} {w.day}", tot[w]["s"] / 3600, [wk(w), f"Training: {hm(tot[w]['s'])}", f"Running: {tot[w]['km']:.1f} km", f"{tot[w]['n']} activities"], w == this) for w in weeks]
+    km_bars = [(f"{w:%b} {w.day}", tot[w]["km"], [wk(w), f"Running: {tot[w]['km']:.1f} km", f"Training: {hm(tot[w]['s'])}"], w == this) for w in weeks]
     tiles = (f'<dl class="d-tiles d-tiles--3">{tile("This week so far", hm(cur["s"]), f"{days_in} of 7 days · {cur['n']} activities")}'
              f'{tile("4-week average", f"{avg_h:.1f}<small> h</small>", f"{avg_km:.1f} km running a week")}'
              f'{tile("Running this week", f"{cur['km']:.1f}<small> km</small>", f"{(cur['km'] / avg_km * 100 if avg_km else 0):.0f}% of your average")}</dl>')

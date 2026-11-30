@@ -219,7 +219,17 @@ html:has(.vault[open]){overflow:hidden}
 .vault-body .d-tile p{margin:var(--s1) 0 0;font-size:var(--step--1);line-height:1.5}
 .d-chart{display:block;width:100%;height:auto;overflow:visible}
 .d-chart text,.d-cal text{fill:rgba(255,255,255,.5);font:11px var(--font-sans)}
-.d-chart title + *{pointer-events:none}
+/* Chart hover: each column is a .d-hov group; its .d-on parts (dots, guide line, bright bar, number box) show on hover/focus */
+.d-hov{outline:none;cursor:crosshair}
+.d-hov .d-on{opacity:0;pointer-events:none;transition:opacity 100ms linear}
+.d-hov:hover .d-on,.d-hov:focus .d-on{opacity:1}
+.d-hov:focus-visible .d-hit{stroke:rgba(255,255,255,.5)}
+.d-bar{fill:rgba(255,255,255,.62)}
+.d-bar.is-now{fill:#5FC4BE}
+.d-bar-hl{fill:#fff}
+.d-tip rect{fill:#111;stroke:rgba(255,255,255,.28)}
+.d-chart .d-tip text{fill:#fff;font:12px var(--font-sans);font-variant-numeric:tabular-nums}
+.d-chart .d-tip text.d-tip-h{fill:rgba(255,255,255,.6)}
 .d-legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);padding:0;margin:var(--s2) 0 0}
 .vault-body .d-legend li{display:flex;align-items:center;gap:var(--s1);font-size:var(--step--1)}
 .d-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
