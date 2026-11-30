@@ -240,7 +240,7 @@ html:has(.vault[open]){overflow:hidden}
 .d-tile dd{margin:var(--s1) 0 0;font-size:var(--step-3);font-weight:500;letter-spacing:-0.03em;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
 .d-tile dd small{font-size:var(--step--1);letter-spacing:0;color:var(--v-soft);font-weight:400}
 .vault-body .d-tile p{margin:var(--s1) 0 0;font-size:var(--step--1);line-height:1.5}
-.d-chart{display:block;width:100%;height:auto;margin-top:var(--s2);overflow:visible}
+.d-chart{display:block;width:100%;height:auto;overflow:visible}
 .d-chart text,.d-cal text{fill:rgba(255,255,255,.5);font:11px var(--font-sans)}
 .d-chart title + *{pointer-events:none}
 .d-legend{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);padding:0;margin:var(--s2) 0 0}
@@ -249,8 +249,10 @@ html:has(.vault[open]){overflow:hidden}
 .d-ratio{list-style:none;display:flex;gap:3px;padding:0;margin:var(--s2) 0 0}
 .d-ratio li{flex:1;height:14px;border-radius:2px;background:rgba(95,196,190,calc(.1 + var(--r) * .9))}
 .vault-body .d-note{font-size:var(--step--1);color:rgba(255,255,255,.45);margin-top:var(--s2)}
-.d-scroll{overflow-x:auto;margin-top:var(--s2);padding-bottom:var(--s1)}
-.d-cal{display:block;max-width:none}
+.d-scroll{overflow-x:auto;margin-top:var(--s2);padding-bottom:var(--s1);direction:rtl} /* rtl = opens scrolled to the newest (right) end */
+.d-scroll > svg{direction:ltr}
+.d-scroll .d-chart{min-width:560px}
+.d-cal{display:block;max-width:none;margin-right:auto}
 .vault-body .d-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:var(--step--1);margin-top:var(--s2)}
 .d-key i{display:inline-block;width:12px;height:12px;border-radius:2px}
 .d-key span{margin-left:var(--s1);color:rgba(255,255,255,.4)}
