@@ -373,9 +373,9 @@ html:has(.vault[open]){overflow:hidden}
     if(t&&n&&n.classList.contains('is-open')){var inside=n.contains(document.activeElement);menu(false);if(inside)t.focus()}
     else closeGroups()});
   // Island tone: light links while a dark photo header ([data-dark-head]) is behind it
-  if(hd){var dark=document.querySelector('[data-dark-head]'),busy=false;
-    function hdr(){var y=window.scrollY||0,r=hd.getBoundingClientRect();hd.classList.toggle('is-scrolled',y>8);
-      if(dark)hd.dataset.tone=dark.getBoundingClientRect().bottom>r.top+r.height/2?'light':'dark';busy=false}
+  if(hd){var darks=[].slice.call(document.querySelectorAll('[data-dark-head]')),busy=false;
+    function hdr(){var y=window.scrollY||0,r=hd.getBoundingClientRect(),mid=r.top+r.height/2;hd.classList.toggle('is-scrolled',y>8);
+      if(darks.length)hd.dataset.tone=darks.some(function(d){var b=d.getBoundingClientRect();return b.top<=mid&&b.bottom>mid})?'light':'dark';busy=false}
     addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(hdr)}},{passive:true});addEventListener('resize',hdr);hdr();}
   // Scroll reveal
   var els=document.querySelectorAll('.reveal');

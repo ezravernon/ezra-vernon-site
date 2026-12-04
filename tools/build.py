@@ -298,9 +298,9 @@ SHARED_JS = """
     if(t&&n&&n.classList.contains('is-open')){var inside=n.contains(document.activeElement);menu(false);if(inside)t.focus()}
     else closeGroups()});
   // Island tone: light links while a dark photo header ([data-dark-head]) is behind it
-  if(hd){var dark=document.querySelector('[data-dark-head]'),busy=false;
-    function hdr(){var y=window.scrollY||0,r=hd.getBoundingClientRect();hd.classList.toggle('is-scrolled',y>8);
-      if(dark)hd.dataset.tone=dark.getBoundingClientRect().bottom>r.top+r.height/2?'light':'dark';busy=false}
+  if(hd){var darks=[].slice.call(document.querySelectorAll('[data-dark-head]')),busy=false;
+    function hdr(){var y=window.scrollY||0,r=hd.getBoundingClientRect(),mid=r.top+r.height/2;hd.classList.toggle('is-scrolled',y>8);
+      if(darks.length)hd.dataset.tone=darks.some(function(d){var b=d.getBoundingClientRect();return b.top<=mid&&b.bottom>mid})?'light':'dark';busy=false}
     addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(hdr)}},{passive:true});addEventListener('resize',hdr);hdr();}
   // Scroll reveal
   var els=document.querySelectorAll('.reveal');
@@ -1105,15 +1105,57 @@ main a:not(.btn):hover{color:var(--accent)}
 .sc-hero .btn--ghost{color:var(--base);border-color:rgba(237,230,218,.7)}
 .sc-hero .btn--ghost:hover{background:var(--base);border-color:var(--base);color:var(--ink)}
 .sc-hero :focus-visible{outline-color:var(--base)}
-.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s4);margin-top:var(--s5)}
-.sc-card{border-top:2px solid var(--accent);padding-top:var(--s3)}
-.sc-card h3{margin-bottom:var(--s2)}
-.sc-card p{font-size:var(--step-0);color:var(--ink-soft);margin:0}
 .sc-steps{list-style:none;counter-reset:step;margin:var(--s5) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
 .sc-steps li{counter-increment:step}
 .sc-steps li::before{content:counter(step,decimal-leading-zero);display:block;font-family:var(--font-serif);font-size:var(--step-4);line-height:1;color:var(--accent);margin-bottom:var(--s2)}
 .sc-steps b{display:block;font-family:var(--font-serif);font-weight:400;font-size:var(--step-2);line-height:1.2;margin-bottom:var(--s1)}
 .sc-steps span{color:var(--ink-soft)}
+/* ---- Scroll-linked motion (SiteCare). Everything below only moves when JS has added .sc-live (motion allowed). ---- */
+/* Hero: text lifts and fades, photo slowly zooms as you scroll past */
+.sc-live .sc-hero .wrap{transform:translateY(calc(var(--hp,0) * -90px));opacity:calc(1 - var(--hp,0) * 1.4)}
+.sc-live .sc-hero-bg img{transform:scale(calc(1 + var(--hp,0) * .12))}
+/* What I do: stacked slides by default */
+.sc-story{background:var(--ink);color:var(--base)}
+.sc-story-head{padding-block:var(--s7) var(--s4)}
+.sc-story-head .eyebrow{color:rgba(237,230,218,.8)}
+.sc-story-head h2{color:var(--base);margin:0;max-width:18ch}
+.sc-slide{position:relative;min-height:85vh;min-height:85svh;display:flex;align-items:flex-end;overflow:hidden}
+.sc-slide-bg{position:absolute;inset:0;margin:0}
+.sc-slide-bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05)}
+.sc-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,58,51,.5) 0%,rgba(31,58,51,.25) 40%,rgba(31,58,51,.9) 100%)}
+.sc-slide-text{position:relative;z-index:1;padding-block:var(--s6) var(--s7)}
+.sc-num{font-family:var(--font-serif);font-size:var(--step-4);line-height:1;color:#D9A273;margin-bottom:var(--s2)}
+.sc-slide h3{font-size:clamp(var(--step-5),9vw,var(--step-6));line-height:1;color:var(--base);margin-bottom:var(--s2)}
+.sc-slide-text p:not(.sc-num){font-size:var(--step-1);line-height:1.5;color:rgba(237,230,218,.92);max-width:38ch;margin:0}
+.sc-progress{display:none}
+/* Live: one sticky screen; slides cross-fade with scroll (--o opacity, --t progress through that slide set by the script) */
+.sc-live .sc-story{height:calc(100vh * 3.6);height:calc(100svh * 3.6)}
+.sc-live .sc-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.sc-live .sc-story-head{position:absolute;z-index:3;top:0;left:0;right:0;padding-top:calc(var(--s7) + 40px);opacity:var(--ho,1);transform:translateY(calc((1 - var(--ho,1)) * -30px))}
+.sc-live .sc-slide{position:absolute;inset:0;min-height:0;opacity:var(--o,0);pointer-events:none}
+.sc-live .sc-slide.is-on{pointer-events:auto}
+.sc-live .sc-slide-bg img{transform:scale(calc(1.14 - var(--t,0) * .14)) translateY(calc(var(--t,0) * -3%))}
+.sc-live .sc-slide-text{transform:translateY(calc((.5 - var(--t,.5)) * 80px));opacity:var(--to,0)}
+.sc-live .sc-progress{display:flex;position:absolute;z-index:3;left:50%;bottom:var(--s4);transform:translateX(-50%);gap:var(--s3);font-size:var(--step--1);letter-spacing:.14em;text-transform:uppercase;color:rgba(237,230,218,.5);padding-bottom:12px;width:min(420px,calc(100% - 2 * var(--gutter,24px)));justify-content:space-between}
+.sc-progress span.is-on{color:var(--base)}
+.sc-progress i{position:absolute;left:0;bottom:0;height:2px;width:100%;background:rgba(237,230,218,.2)}
+.sc-progress i::after{content:"";position:absolute;inset:0;background:#D9A273;transform-origin:left;transform:scaleX(var(--sp,0))}
+/* How it works: a copper line fills as you scroll; each step lights up when the line reaches it */
+.sc-steps{position:relative}
+.sc-track{display:none}
+.sc-live .sc-track{display:block;position:absolute;left:0;right:0;top:-24px;height:2px;background:var(--line);counter-increment:none}
+.sc-live .sc-track::before{display:none}
+.sc-live .sc-track i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--fill,0))}
+.sc-live .sc-steps li:not(.sc-track){opacity:.28;transform:translateY(18px);transition:opacity 500ms var(--ease),transform 500ms var(--ease)}
+.sc-live .sc-steps li.is-lit{opacity:1;transform:none}
+@media (max-width:719px){
+  .sc-live .sc-steps{padding-left:28px}
+  .sc-live .sc-track{left:0;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .sc-live .sc-track i{transform-origin:top;transform:scaleY(var(--fill,0))}
+}
+/* Pricing rows and the project slide in from the side as they cross the screen (--x set per element) */
+.sc-live [data-slide]{transform:translateX(calc(var(--x,0) * 60px));opacity:calc(1 - var(--x,0) * .9)}
+.sc-live [data-slide="right"]{transform:translateX(calc(var(--x,0) * -60px))}
 /* Pricing: each plan is a click-to-open drop-down (<details>), no script needed */
 .sc-prices{margin-top:var(--s3);border-top:1px solid var(--ink)}
 .sc-price{border-bottom:1px solid var(--line)}
@@ -1157,7 +1199,7 @@ main a:not(.btn):hover{color:var(--accent)}
 .sc-cta :focus-visible{outline-color:var(--base)}
 """
 SC_WORK = """<article class="sc-work reveal" aria-labelledby="w-k2">
-      <a class="sc-frame" href="https://k2kitchens.ca/" target="_blank" rel="noopener" aria-label="Visit k2kitchens.ca (opens in a new tab)">
+      <a class="sc-frame" data-slide href="https://k2kitchens.ca/" target="_blank" rel="noopener" aria-label="Visit k2kitchens.ca (opens in a new tab)">
         <div class="sc-bar" aria-hidden="true"><i></i><i></i><i></i><span>k2kitchens.ca</span></div>
         <img src="images/k2kitchens-1400.webp" srcset="images/k2kitchens-800.webp 800w, images/k2kitchens-1400.webp 1400w" sizes="(max-width:820px) 100vw, 640px" width="1400" height="803" loading="lazy" alt="The K2 Kitchens home page: a bright white kitchen with a sage green island, the K2 Kitchens logo and Start a conversation and See the gallery buttons">
       </a>
@@ -1178,15 +1220,24 @@ sc_body = f"""<section class="sc-hero" data-dark-head>
   </div>
 </section>
 
-<section class="section section--tint" aria-labelledby="what">
-  <div class="wrap">
-    <p class="eyebrow">What I do</p>
-    <h2 id="what">Built for you, then looked after.</h2>
-    <div class="sc-grid">
-      <div class="sc-card reveal"><h3>Build</h3><p>A clean, fast site designed around your business, not a template. It looks right on phones first, loads quickly and is easy for everyone to use.</p></div>
-      <div class="sc-card reveal"><h3>Care</h3><p>A monthly plan where I keep the site running and up to date: new hours, menus, photos and prices, plus regular checks that everything still works.</p></div>
-      <div class="sc-card reveal"><h3>Local</h3><p>I’m based in Victoria and work with businesses in Saanich, Oak Bay, Esquimalt, Langford, Sidney and nearby. You deal with me directly, start to finish.</p></div>
-    </div>
+<!-- WHAT I DO: scroll story. With motion allowed, the stage sticks to the screen and Build -> Care -> Local
+     cross-fade as you scroll (script at the bottom). Without it (no JS / reduced motion) the three slides simply stack. -->
+<section class="sc-story" aria-labelledby="what">
+  <div class="sc-stage" data-dark-head>
+    <div class="sc-story-head wrap"><p class="eyebrow">What I do</p><h2 id="what">Built for you, then looked after.</h2></div>
+    <article class="sc-slide" aria-labelledby="s-build">
+      <figure class="sc-slide-bg" aria-hidden="true"><img src="images/sc-build-1000.webp" srcset="images/sc-build-500.webp 500w, images/sc-build-1000.webp 1000w" sizes="100vw" width="1000" height="1250" alt="" loading="lazy"></figure>
+      <div class="wrap sc-slide-text"><p class="sc-num">01</p><h3 id="s-build">Build</h3><p>A clean, fast site designed around your business, not a template. It looks right on phones first, loads quickly and is easy for everyone to use.</p></div>
+    </article>
+    <article class="sc-slide" aria-labelledby="s-care">
+      <figure class="sc-slide-bg" aria-hidden="true"><img src="images/sc-care-1000.webp" srcset="images/sc-care-500.webp 500w, images/sc-care-1000.webp 1000w" sizes="100vw" width="1000" height="1500" alt="" loading="lazy"></figure>
+      <div class="wrap sc-slide-text"><p class="sc-num">02</p><h3 id="s-care">Care</h3><p>A monthly plan where I keep the site running and up to date: new hours, menus, photos and prices, plus regular checks that everything still works.</p></div>
+    </article>
+    <article class="sc-slide" aria-labelledby="s-local">
+      <figure class="sc-slide-bg" aria-hidden="true"><img src="images/sc-local-1000.webp" srcset="images/sc-local-500.webp 500w, images/sc-local-1000.webp 1000w" sizes="100vw" width="1000" height="1500" alt="" loading="lazy"></figure>
+      <div class="wrap sc-slide-text"><p class="sc-num">03</p><h3 id="s-local">Local</h3><p>I’m based in Victoria and work with businesses in Saanich, Oak Bay, Esquimalt, Langford, Sidney and nearby. You deal with me directly, start to finish.</p></div>
+    </article>
+    <div class="sc-progress" aria-hidden="true"><span>Build</span><span>Care</span><span>Local</span><i></i></div>
   </div>
 </section>
 
@@ -1194,11 +1245,11 @@ sc_body = f"""<section class="sc-hero" data-dark-head>
   <div class="wrap">
     <p class="eyebrow">How it works</p>
     <h2 id="how">Four simple steps.</h2>
-    <ol class="sc-steps">
-      <li class="reveal"><b>Talk it through</b><span>Tell me about your business, your customers and what you want the site to do.</span></li>
-      <li class="reveal"><b>First version</b><span>I build a first version of your site for you to look over.</span></li>
-      <li class="reveal"><b>Refine</b><span>We change what needs changing and doesn’t feel right.</span></li>
-      <li class="reveal"><b>Launch</b><span>Your site goes live, and I keep it running and up to date each month.</span></li>
+    <ol class="sc-steps" data-steps><li class="sc-track" aria-hidden="true"><i></i></li>
+      <li><b>Talk it through</b><span>Tell me about your business, your customers and what you want the site to do.</span></li>
+      <li><b>First version</b><span>I build a first version of your site for you to look over.</span></li>
+      <li><b>Refine</b><span>We change what needs changing and doesn’t feel right.</span></li>
+      <li><b>Launch</b><span>Your site goes live, and I keep it running and up to date each month.</span></li>
     </ol>
   </div>
 </section>
@@ -1207,9 +1258,9 @@ sc_body = f"""<section class="sc-hero" data-dark-head>
   <div class="wrap">
     <p class="eyebrow">Pricing</p>
     <div class="sc-prices">
-      <details class="sc-price"><summary><span><span class="eyebrow">One time</span><span class="what">Website build</span></span><span class="amt">$500–$1,000<small>Depending on the size of the site</small></span><span class="chev" aria-hidden="true"></span></summary>
+      <details class="sc-price" data-slide><summary><span><span class="eyebrow">One time</span><span class="what">Website build</span></span><span class="amt">$500–$1,000<small>Depending on the size of the site</small></span><span class="chev" aria-hidden="true"></span></summary>
         <div class="body"><ul><li>Designed around your business</li><li>Phone-friendly, fast and accessible</li><li>You approve it before it goes live</li></ul></div></details>
-      <details class="sc-price"><summary><span><span class="eyebrow">Per month</span><span class="what">Monthly care</span></span><span class="amt">$100–$200<small>Per month</small></span><span class="chev" aria-hidden="true"></span></summary>
+      <details class="sc-price" data-slide><summary><span><span class="eyebrow">Per month</span><span class="what">Monthly care</span></span><span class="amt">$100–$200<small>Per month</small></span><span class="chev" aria-hidden="true"></span></summary>
         <div class="body"><ul><li>Updates to hours, menus, photos and text</li><li>Regular checks that everything works</li><li>One person to call when you need a change</li></ul></div></details>
     </div>
     <p class="sc-note">Prices in Canadian dollars. You’ll get an exact quote before any work starts.</p>
@@ -1231,9 +1282,45 @@ sc_body = f"""<section class="sc-hero" data-dark-head>
     <a class="btn" href="mailto:{SC_EMAIL}?subject=Website%20for%20my%20business">{SC_EMAIL}</a>
   </div>
 </section>"""
+sc_js = """(function(){
+  // Scroll-linked motion for SiteCare. Skipped entirely for reduced motion (the page then shows plain stacked sections).
+  if(!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var root=document.documentElement;root.classList.add('sc-live');
+  var hero=document.querySelector('.sc-hero'),story=document.querySelector('.sc-story'),
+      slides=[].slice.call(document.querySelectorAll('.sc-slide')),head=document.querySelector('.sc-story-head'),
+      prog=document.querySelector('.sc-progress'),labels=prog?[].slice.call(prog.querySelectorAll('span')):[],
+      steps=document.querySelector('[data-steps]'),stepItems=steps?[].slice.call(steps.querySelectorAll('li:not(.sc-track)')):[],
+      sliders=[].slice.call(document.querySelectorAll('[data-slide]')),busy=false;
+  function clamp(v){return v<0?0:v>1?1:v}
+  function frame(){
+    var vh=innerHeight,r;
+    if(hero){r=hero.getBoundingClientRect();hero.style.setProperty('--hp',clamp(-r.top/r.height).toFixed(3))}
+    if(story){
+      r=story.getBoundingClientRect();
+      var p=clamp(-r.top/(r.height-vh)),n=slides.length,pos=p*n;      // pos runs 0..3 through the three slides
+      slides.forEach(function(s,i){
+        var t=pos-i,o;                                                // t: 0..1 while this slide owns the screen
+        if(t<-.15||t>1.15)o=0;else if(t<.15)o=i===0?1:(t+.15)/.3;else if(t>.85)o=i===n-1?1:(1.15-t)/.3;else o=1;
+        s.style.setProperty('--o',clamp(o).toFixed(3));s.style.setProperty('--to',clamp((o-.6)/.4).toFixed(3));s.style.setProperty('--t',clamp(t).toFixed(3));
+        s.classList.toggle('is-on',o>.5)});
+      if(head)head.style.setProperty('--ho',clamp(1-pos/.6).toFixed(3));
+      if(prog)prog.style.setProperty('--sp',p.toFixed(3));
+      var cur=Math.min(n-1,Math.floor(pos));labels.forEach(function(l,i){l.classList.toggle('is-on',i===cur)});
+    }
+    if(steps){
+      r=steps.getBoundingClientRect();
+      var f=clamp((vh*.75-r.top)/(r.height*.9));steps.style.setProperty('--fill',f.toFixed(3));
+      stepItems.forEach(function(li,i){li.classList.toggle('is-lit',f>=(i+.15)/stepItems.length||f>=.99)});
+    }
+    sliders.forEach(function(el){r=el.getBoundingClientRect();
+      el.style.setProperty('--x',clamp((r.top-vh*.6)/(vh*.35)).toFixed(3))});
+    busy=false}
+  addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(frame)}},{passive:true});
+  addEventListener('resize',frame);frame();
+})();"""
 page("sitecare.html", "SiteCare websites for Victoria businesses — Ezra Vernon",
      "SiteCare: Ezra Vernon builds and looks after websites for local businesses in Victoria, BC. Builds from $500, monthly care from $100.",
-     sc_body, sc_css,
+     sc_body, sc_css, sc_js,
      jsonld={"@context": "https://schema.org", "@type": "ProfessionalService", "name": "SiteCare",
              "description": "Website design, build and monthly care for local businesses.",
              "founder": {"@type": "Person", "name": "Ezra Vernon"}, "email": SC_EMAIL, "priceRange": "$100–$1,000",
