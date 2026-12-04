@@ -310,7 +310,7 @@ main a:not(.btn):hover{color:var(--accent)}
 .sc-hero :focus-visible{outline-color:var(--base)}
 .sc-steps{list-style:none;counter-reset:step;margin:var(--s5) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
 .sc-steps li{counter-increment:step}
-.sc-steps li::before{content:counter(step,decimal-leading-zero);display:block;font-family:var(--font-serif);font-size:var(--step-4);line-height:1;color:var(--accent);margin-bottom:var(--s2)}
+
 .sc-steps b{display:block;font-family:var(--font-serif);font-weight:400;font-size:var(--step-2);line-height:1.2;margin-bottom:var(--s1)}
 .sc-steps span{color:var(--ink-soft)}
 /* ---- Scroll-linked motion (SiteCare). Everything below only moves when JS has added .sc-live (motion allowed). ---- */
@@ -327,9 +327,8 @@ main a:not(.btn):hover{color:var(--accent)}
 .sc-slide-bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05)}
 .sc-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,58,51,.5) 0%,rgba(31,58,51,.25) 40%,rgba(31,58,51,.9) 100%)}
 .sc-slide-text{position:relative;z-index:1;padding-block:var(--s6) var(--s7)}
-.sc-num{font-family:var(--font-serif);font-size:var(--step-4);line-height:1;color:#D9A273;margin-bottom:var(--s2)}
 .sc-slide h3{font-size:clamp(var(--step-5),9vw,var(--step-6));line-height:1;color:var(--base);margin-bottom:var(--s2)}
-.sc-slide-text p:not(.sc-num){font-size:var(--step-1);line-height:1.5;color:rgba(237,230,218,.92);max-width:38ch;margin:0}
+.sc-slide-text p{font-size:var(--step-1);line-height:1.5;color:rgba(237,230,218,.92);max-width:38ch;margin:0}
 .sc-progress{display:none}
 /* Live: one sticky screen; slides cross-fade with scroll (--o opacity, --t progress through that slide set by the script) */
 .sc-live .sc-story{height:calc(100vh * 3.6);height:calc(100svh * 3.6)}
@@ -432,15 +431,15 @@ main a:not(.btn):hover{color:var(--accent)}
     <div class="sc-story-head wrap"><p class="eyebrow">What I do</p><h2 id="what">Built for you, then looked after.</h2></div>
     <article class="sc-slide" aria-labelledby="s-build">
       <figure class="sc-slide-bg" aria-hidden="true"><img src="images/sc-build-1000.webp" srcset="images/sc-build-500.webp 500w, images/sc-build-1000.webp 1000w" sizes="100vw" width="1000" height="1250" alt="" loading="lazy"></figure>
-      <div class="wrap sc-slide-text"><p class="sc-num">01</p><h3 id="s-build">Build</h3><p>A clean, fast site designed around your business, not a template. It looks right on phones first, loads quickly and is easy for everyone to use.</p></div>
+      <div class="wrap sc-slide-text"><h3 id="s-build">Build</h3><p>A clean, fast site designed around your business, not a template. It looks right on phones first, loads quickly and is easy for everyone to use.</p></div>
     </article>
     <article class="sc-slide" aria-labelledby="s-care">
       <figure class="sc-slide-bg" aria-hidden="true"><img src="images/sc-care-1000.webp" srcset="images/sc-care-500.webp 500w, images/sc-care-1000.webp 1000w" sizes="100vw" width="1000" height="1500" alt="" loading="lazy"></figure>
-      <div class="wrap sc-slide-text"><p class="sc-num">02</p><h3 id="s-care">Care</h3><p>A monthly plan where I keep the site running and up to date: new hours, menus, photos and prices, plus regular checks that everything still works.</p></div>
+      <div class="wrap sc-slide-text"><h3 id="s-care">Care</h3><p>A monthly plan where I keep the site running and up to date: new hours, menus, photos and prices, plus regular checks that everything still works.</p></div>
     </article>
     <article class="sc-slide" aria-labelledby="s-local">
       <figure class="sc-slide-bg" aria-hidden="true"><img src="images/sc-local-1000.webp" srcset="images/sc-local-500.webp 500w, images/sc-local-1000.webp 1000w" sizes="100vw" width="1000" height="1500" alt="" loading="lazy"></figure>
-      <div class="wrap sc-slide-text"><p class="sc-num">03</p><h3 id="s-local">Local</h3><p>I’m based in Victoria and work with businesses in Saanich, Oak Bay, Esquimalt, Langford, Sidney and nearby. You deal with me directly, start to finish.</p></div>
+      <div class="wrap sc-slide-text"><h3 id="s-local">Local</h3><p>I’m based in Victoria and work with businesses in Saanich, Oak Bay, Esquimalt, Langford, Sidney and nearby. You deal with me directly, start to finish.</p></div>
     </article>
     <div class="sc-progress" aria-hidden="true"><span>Build</span><span>Care</span><span>Local</span><i></i></div>
   </div>
