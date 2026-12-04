@@ -8,7 +8,7 @@ Training data: data/activities.json + the log on training.html, generated from E
   no coordinates, place names, heart rate or calories). Refresh by asking Claude to pull new COROS activities.
 Hosting plan: GitHub repo -> Vercel -> custom domain (Wix). Plain static HTML, no build step; Vercel serves 404.html automatically.
 DESIGN RECIPE "Alpine field notebook": warm paper base, deep pine ink, one deep-turquoise accent (Ezra's favourite colour);
-  Fraunces serif headings + DM Sans body; Home has stronger entrance motion (curtain/zoom hero, flying bird, word-by-word mantra); looping vertical video hero (Ezra's Venice Grand Canal boat clip; shown whole on phones, cropped to fill on desktop; last second cross-fades into the first so it loops seamlessly) with text over it; transparent header whose links switch light/dark to suit the background (frosted once scrolled); one calm idea per section; mantra set large and centred.
+  Fraunces serif headings + DM Sans body; Home has scroll-linked motion (hero lifts away, photos grow and drift, roles light up, sticky word-by-word mantra, cards float up; off for reduced motion); looping vertical video hero (Ezra's Venice Grand Canal boat clip; shown whole on phones, cropped to fill on desktop; last second cross-fades into the first so it loops seamlessly) with text over it; transparent header whose links switch light/dark to suit the background (frosted once scrolled); one calm idea per section; mantra set large and centred.
   Quotes page only adds a third face (Caveat, handwritten) because Ezra asked for multiple font types there.
 Colours: base #F6F3EE, tint #EDE7DE, ink #1E2A27, soft ink #5B6662, accent #1A6E6A. Logo pink is used only inside the logo image.
 How to edit: the "SHARED STYLES" and "SHARED SCRIPT" blocks, header, footer and sign-in dialog must stay identical on every page.
@@ -352,6 +352,35 @@ html:has(.vault[open]){overflow:hidden}
 .path p{margin:0;color:var(--ink-soft);font-size:var(--step-0)}
 .path span{display:inline-block;margin-top:var(--s2);color:var(--accent);font-weight:500}
 
+
+/* ===== SCROLL-LINKED MOTION — Home. Only active when the page script adds .hm-live (motion allowed).
+   The script writes progress values as CSS variables; everything below just maps them to movement. ===== */
+html{background:#1E2A27}            /* iPhone: pulling past the top shows dark, matching the hero (body stays paper) */
+main{overflow-x:clip}               /* nothing that moves sideways can poke past the screen edge */
+/* Hero: "Welcome" lifts, grows and fades; the video slowly zooms and darkens (--hp = 0..1 through the hero) */
+.hm-live .hero .wrap{transform-origin:0 100%;transform:translateY(calc(var(--hp,0) * -110px)) scale(calc(1 + var(--hp,0) * .3));opacity:calc(1 - var(--hp,0) * 1.5)}
+.hm-live .hero-bg video{transform:scale(calc(1 + var(--hp,0) * .15))}
+.hm-live .hero::before{content:"";position:absolute;inset:0;z-index:1;background:#1E2A27;opacity:calc(var(--hp,0) * .55);pointer-events:none}
+/* Photos: the wide photo grows from an inset card to full width (--e = 0..1 as it comes up the screen);
+   inside every frame the picture drifts for depth (--c = -1..1, its position on screen) */
+.hm-live .photo .frame{will-change:transform}
+.hm-live .photo.wide .frame{transform:scale(calc(.84 + var(--e,1) * .16));border-radius:calc(var(--radius) + (1 - var(--e,1)) * 28px)}
+.hm-live .photo img{transform:translateY(calc(var(--c,0) * -6%)) scale(1.14);transition:none}
+.hm-live .photo:hover img{transform:translateY(calc(var(--c,0) * -6%)) scale(1.18)}
+@media (min-width:760px){
+  .hm-live .photo:nth-child(2) .frame{transform:translateY(calc(var(--c,0) * 40px))}
+  .hm-live .photo:nth-child(3) .frame{transform:translateY(calc(var(--c,0) * -40px))}
+}
+/* About: the three roles light up one after another as you scroll */
+.hm-live .roles span{opacity:calc(.18 + var(--ro,1) * .82);transition:none}
+/* Anything marked data-rise floats up into place as it crosses the lower part of the screen (--r = 1 below, 0 in place) */
+.hm-live [data-rise]{opacity:calc(1 - var(--r,0));transform:translateY(calc(var(--r,0) * 56px));transition:none}
+/* Mantra: the screen holds while the words fade in one by one, then the line draws (--mp = 0..1) */
+.hm-live .mantra{height:220vh;height:220svh;padding:0}
+.hm-live .mantra .wrap{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-content:center;justify-items:center}
+html.hm-live .mantra .wrap .w{opacity:calc(.12 + var(--wo,0) * .88);transform:translateY(calc((1 - var(--wo,0)) * 22px));filter:blur(calc((1 - var(--wo,0)) * 5px));transition:none}
+html.hm-live .mantra .wrap .rule{width:64px;transform:scaleX(var(--ru,0));transition:none}
+html.hm-live .mantra .wrap .eyebrow{opacity:calc(.3 + var(--mp,0) * 3)}
 /* ===== STRONGER MOTION — Home only (Ezra asked for more obvious animation here) ===== */
 @media (prefers-reduced-motion:no-preference){
   .js .reveal{transform:translateY(48px);transition:opacity 700ms var(--ease),transform 700ms var(--ease)}
@@ -442,8 +471,8 @@ html:has(.vault[open]){overflow:hidden}
   <div class="wrap about-body">
     <div class="reveal"><p class="roles"><span>Website designer ·</span> <span>Scrambler ·</span> <span>Ultra runner</span></p></div>
     <div class="reveal">
-      <p class="lede">I love getting outside, exploring, making new friends, and stepping out of my comfort zone!</p>
-      <p>My favourite sport is skiing, but I love ultimate frisbee, soccer, rock climbing, and ultra running as well.</p>
+      <p class="lede" data-rise>I love getting outside, exploring, making new friends, and stepping out of my comfort zone!</p>
+      <p data-rise>My favourite sport is skiing, but I love ultimate frisbee, soccer, rock climbing, and ultra running as well.</p>
       <ul class="sports" aria-label="Sports I love">
         <li>Skiing — favourite</li><li>Ultimate frisbee</li><li>Soccer</li><li>Rock climbing</li><li>Ultra running</li>
       </ul>
@@ -470,11 +499,11 @@ html:has(.vault[open]){overflow:hidden}
 <section class="section">
   <div class="wrap">
     <p class="eyebrow reveal">Where to next</p>
-    <h2 class="reveal">Plans, quests and late-night thoughts</h2>
+    <h2 class="reveal" data-rise>Plans, quests and late-night thoughts</h2>
     <div class="paths">
-      <a class="path reveal" href="dreams.html"><h3>Future dreams</h3><p>Four peaks I want to stand on, from Tetrahedron to Tantalus.</p><span>Dreams →</span></a>
-      <a class="path reveal" href="sidequests.html"><h3>Sidequests</h3><p>A 55.8 km Costco hot dog ultra, 10 tacos in 10 km, and more.</p><span>Sidequests →</span></a>
-      <a class="path reveal" href="quotes.html"><h3>Quotes</h3><p>Original daily reminders, mostly written late at night.</p><span>Quotes →</span></a>
+      <a class="path reveal" data-rise href="dreams.html"><h3>Future dreams</h3><p>Four peaks I want to stand on, from Tetrahedron to Tantalus.</p><span>Dreams →</span></a>
+      <a class="path reveal" data-rise href="sidequests.html"><h3>Sidequests</h3><p>A 55.8 km Costco hot dog ultra, 10 tacos in 10 km, and more.</p><span>Sidequests →</span></a>
+      <a class="path reveal" data-rise href="quotes.html"><h3>Quotes</h3><p>Original daily reminders, mostly written late at night.</p><span>Quotes →</span></a>
     </div>
   </div>
 </section>
@@ -621,14 +650,40 @@ html:has(.vault[open]){overflow:hidden}
   var q=document.querySelector('.mantra blockquote p');
   if(q){var full=q.textContent.trim(),words=full.split(/\s+/);
     q.innerHTML='<span class="vh">'+full+'</span>'+words.map(function(w,i){return '<span class="w" aria-hidden="true" style="--i:'+i+'">'+w+'</span>'}).join(' ');}
-  // Hero background: reveal on load, then parallax while scrolling
-  var fig=document.querySelector('.hero-bg'),img=fig&&fig.querySelector('video');
-  if(!fig)return;
-  requestAnimationFrame(function(){requestAnimationFrame(function(){fig.classList.add('is-in')})});
-  setTimeout(function(){fig.classList.add('is-settled');par()},2300);
-  var tick=false,hero=fig.parentNode;
-  function par(){var h=hero.offsetHeight,y=Math.min(Math.max(scrollY,0),h);img.style.setProperty('--py',Math.min(y*0.25,h*0.05).toFixed(1)+'px');tick=false}
-  addEventListener('scroll',function(){if(fig.classList.contains('is-settled')&&!tick){tick=true;requestAnimationFrame(par)}},{passive:true});
+  // Hero background: fade up on load
+  var fig=document.querySelector('.hero-bg');
+  if(fig)requestAnimationFrame(function(){requestAnimationFrame(function(){fig.classList.add('is-in')})});
+
+  // ---- Scroll-linked motion: every frame, work out where things are on screen and write CSS variables ----
+  var root=document.documentElement;root.classList.add('hm-live');
+  var $=function(q){return [].slice.call(document.querySelectorAll(q))};
+  var hero=document.querySelector('.hero'),photos=$('.photo'),roles=$('.roles span'),
+      mantra=document.querySelector('.mantra'),words=$('.mantra .w'),rule=document.querySelector('.mantra .rule'),
+      rise=$('[data-rise], .sports li, .fact'),busy=false;
+  // these are driven by scroll now, so take them out of the one-time reveal
+  photos.concat(rise).forEach(function(el){el.classList.remove('reveal');el.classList.add('is-in')});
+  if(mantra){var mw=mantra.querySelector('.reveal');if(mw){mw.classList.remove('reveal');mw.classList.add('is-in')}}
+  // items sitting side by side get a small lag so they rise one after another
+  rise.forEach(function(el){var sib=el.parentNode?[].slice.call(el.parentNode.children):[];el._lag=Math.max(0,sib.indexOf(el))*0.06});
+  function cl(v){return v<0?0:v>1?1:v}
+  function frame(){
+    var vh=innerHeight,r;
+    if(hero){r=hero.getBoundingClientRect();hero.style.setProperty('--hp',cl(-r.top/r.height).toFixed(3))}
+    photos.forEach(function(ph){r=ph.getBoundingClientRect();
+      ph.style.setProperty('--e',cl((vh-r.top)/(vh*.75)).toFixed(3));
+      ph.style.setProperty('--c',Math.max(-1,Math.min(1,((r.top+r.height/2)-vh/2)/vh)).toFixed(3))});
+    roles.forEach(function(sp,i){r=sp.getBoundingClientRect();
+      sp.style.setProperty('--ro',cl((vh*.85-r.top)/(vh*.2)-i*.6).toFixed(3))});
+    rise.forEach(function(el){r=el.getBoundingClientRect();
+      el.style.setProperty('--r',cl((r.top-vh*(.88-el._lag))/(vh*.22)).toFixed(3))});
+    if(mantra){r=mantra.getBoundingClientRect();
+      var mp=cl(-r.top/(r.height-vh)),n=words.length;
+      mantra.style.setProperty('--mp',mp.toFixed(3));
+      words.forEach(function(w,i){w.style.setProperty('--wo',cl(mp*1.35*n-i).toFixed(3))});   // words done by ~75% of the way
+      if(rule)rule.style.setProperty('--ru',cl((mp-.72)/.2).toFixed(3))}
+    busy=false}
+  addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(frame)}},{passive:true});
+  addEventListener('resize',frame);frame();
 })();
 </script>
 </body>
