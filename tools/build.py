@@ -1081,6 +1081,11 @@ sc_css = """
    Rough split: 60% linen, 30% cedar, 10% copper. */
 :root{--base:#EDE6DA;--base-deep:#E4DBCC;--ink:#1F3A33;--ink-soft:#4F605A;--accent:#A0612B;--line:rgba(31,58,51,.16)}
 body{background:var(--base)}
+/* iPhone: pulling past the top shows the page's backdrop, so make it cedar to match the dark hero (body stays linen) */
+html{background:#1F3A33}
+/* Slide-in animations move things sideways; clip so nothing can poke past the screen edge (clip keeps the sticky story working) */
+main{overflow-x:clip}
+@supports not (overflow:clip){main{overflow-x:hidden}.sc-live [data-slide]{transform:none!important}}
 .site-header:not([data-tone="light"]){--hc-glass:rgba(237,230,218,.84);--hc-edge:rgba(31,58,51,.12)}
 .site-header[data-tone="light"]{--hc-glass:rgba(31,58,51,.45);--hc-panel:#1F3A33}
 .btn,.nav .btn{color:#fff}
