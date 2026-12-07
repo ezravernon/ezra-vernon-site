@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="en-CA">
 <head>
+<!-- Google tag (GTM-MGN238PK): loads only after consent; see the cookie banner script at the end of the body -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+  gtag('js', new Date());
+  window.evLoadTag = function(){
+    if (window.evTagLoaded) return; window.evTagLoaded = true;
+    gtag('consent', 'update', {analytics_storage: 'granted'});
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MGN238PK';
+    document.head.appendChild(s);
+  };
+  try { if (localStorage.getItem('ev-consent') === 'granted') window.evLoadTag(); } catch (e) {}
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Links — Ezra Vernon</title>
@@ -270,6 +284,17 @@ html:has(.vault[open]){overflow:hidden}
   .site-header,.nav-sub{background:Canvas;border:1px solid CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none}
   .nav-group-btn.is-current{outline:2px solid Highlight;outline-offset:2px}
 }
+
+/* Cookie banner (built by CONSENT_JS). Uses the page's own colours, so it picks up SiteCare's palette there. */
+.cc{position:fixed;z-index:60;left:var(--s2);right:var(--s2);bottom:var(--s2);margin-inline:auto;max-width:560px;background:var(--base);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22);padding:var(--s3);font-size:var(--step--1);line-height:1.55}
+.cc[hidden]{display:none}
+.cc p{margin:0 0 var(--s2);color:var(--ink)}
+.cc a{color:var(--ink)}
+.cc .cc-btns{display:flex;gap:var(--s1);flex-wrap:wrap}
+.cc .cc-btns .btn{flex:1 1 120px;justify-content:center;padding-block:10px}
+.cc-open{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+@media print{.cc{display:none}}
 </style>
 <style>
 /* ===== PAGE STYLES: links.html ===== */
@@ -308,6 +333,29 @@ body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
     <ul class="lt-list"><li><a class="lt-primary" href="https://ezravernon.ca"><div><b>My website</b><span>ezravernon.ca</span></div><span class="lt-arrow" aria-hidden="true">→</span></a></li><li><a href="https://strava.app.link/lBou8jZCg7b" rel="noopener"><div><b>Strava</b><span>Runs, rides and climbs</span></div><span class="lt-arrow" aria-hidden="true">↗</span></a></li><li><a href="https://ca.linkedin.com/in/ezra-vernon-a98a40343" rel="noopener"><div><b>LinkedIn</b><span>Ezra Vernon</span></div><span class="lt-arrow" aria-hidden="true">↗</span></a></li></ul>
   </div>
 </main>
-<footer class="lt-foot"><a href="privacy.html">Privacy</a> · Victoria, BC</footer>
+<footer class="lt-foot"><a href="privacy.html">Privacy</a> · <button type="button" class="cc-open" data-cc-open>Cookie settings</button> · Victoria, BC</footer>
+<script>(function(){
+  // Cookie banner: Accept loads the Google tag (window.evLoadTag, defined in <head>); Decline keeps it off.
+  // Shown until a choice is made; "Cookie settings" (footer, Cookie policy) reopens it.
+  var KEY='ev-consent',box;
+  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  function wipe(){document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();
+    if(/^_ga|^_gid|^_gat/.test(n)){var h=location.hostname.replace(/^www\./,'');
+      ['', '; domain='+h, '; domain=.'+h].forEach(function(d){document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+d})}})}
+  function build(){
+    box=document.createElement('section');box.className='cc';box.setAttribute('aria-label','Cookie choice');box.hidden=true;
+    box.innerHTML='<p>I use Google Analytics to count visits and see which pages people read. It sets cookies, and only runs if you say yes. <a href="cookies.html">Cookie policy</a></p>'+
+      '<div class="cc-btns"><button type="button" class="btn" data-cc="granted">Accept</button><button type="button" class="btn btn--ghost" data-cc="denied">Decline</button></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click',function(e){var b=e.target.closest('[data-cc]');if(!b)return;
+      var was=get(),v=b.getAttribute('data-cc');set(v);box.hidden=true;
+      if(v==='granted'){window.evLoadTag&&window.evLoadTag()}
+      else{wipe();if(was==='granted'&&window.evTagLoaded)location.reload()}});
+  }
+  build();
+  if(get()!=='granted'&&get()!=='denied')box.hidden=false;
+  document.addEventListener('click',function(e){if(e.target.closest('[data-cc-open]')){e.preventDefault();box.hidden=false;var f=box.querySelector('button');f&&f.focus()}});
+})();</script>
 </body>
 </html>

@@ -1,10 +1,24 @@
 <!DOCTYPE html>
 <html lang="en-CA" class="no-js">
 <head>
+<!-- Google tag (GTM-MGN238PK): loads only after consent; see the cookie banner script at the end of the body -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+  gtag('js', new Date());
+  window.evLoadTag = function(){
+    if (window.evTagLoaded) return; window.evTagLoaded = true;
+    gtag('consent', 'update', {analytics_storage: 'granted'});
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MGN238PK';
+    document.head.appendChild(s);
+  };
+  try { if (localStorage.getItem('ev-consent') === 'granted') window.evLoadTag(); } catch (e) {}
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cookie policy — Ezra Vernon</title>
-<meta name="description" content="Ezra Vernon's personal site sets no cookies. What is stored in your browser, when, and why there is no cookie banner.">
+<meta name="description" content="Which cookies Ezra Vernon's personal site uses (Google Analytics, only if you accept), what else is stored in your browser, and how to change your choice.">
 <meta name="theme-color" content="#1E2A27">
 <script>document.documentElement.classList.replace('no-js','js')</script>
 <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png"><link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -270,6 +284,17 @@ html:has(.vault[open]){overflow:hidden}
   .site-header,.nav-sub{background:Canvas;border:1px solid CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none}
   .nav-group-btn.is-current{outline:2px solid Highlight;outline-offset:2px}
 }
+
+/* Cookie banner (built by CONSENT_JS). Uses the page's own colours, so it picks up SiteCare's palette there. */
+.cc{position:fixed;z-index:60;left:var(--s2);right:var(--s2);bottom:var(--s2);margin-inline:auto;max-width:560px;background:var(--base);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22);padding:var(--s3);font-size:var(--step--1);line-height:1.55}
+.cc[hidden]{display:none}
+.cc p{margin:0 0 var(--s2);color:var(--ink)}
+.cc a{color:var(--ink)}
+.cc .cc-btns{display:flex;gap:var(--s1);flex-wrap:wrap}
+.cc .cc-btns .btn{flex:1 1 120px;justify-content:center;padding-block:10px}
+.cc-open{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+@media print{.cc{display:none}}
 </style>
 <style>
 /* ===== PAGE STYLES: cookies.html ===== */
@@ -311,8 +336,8 @@ html:has(.vault[open]){overflow:hidden}
   <div class="wrap">
     <p class="eyebrow">The fine print</p>
     <h1>Cookie policy</h1>
-    <p>What this site stores in your browser, which is almost nothing.</p>
-    <p class="updated">Last updated November 30, 2026</p>
+    <p>What this site stores in your browser, and how to choose.</p>
+    <p class="updated">Last updated December 7, 2026</p>
   </div>
 </section>
 <section class="prose">
@@ -320,9 +345,9 @@ html:has(.vault[open]){overflow:hidden}
     <div class="short">
       <h2>The short version</h2>
       <ul>
-        <li>This site sets no cookies, and uses no analytics, advertising or tracking.</li>
-        <li>One item is kept in your browser, and only if you unlock the private section with the correct password.</li>
-        <li>That is why there is no cookie banner: there is nothing here that needs your consent.</li>
+        <li>The only cookies are from Google Analytics, and they are set only if you press “Accept” in the cookie banner.</li>
+        <li>Your choice itself is remembered in your browser, and one more item is kept only if you unlock the private section.</li>
+        <li>No advertising or cross-site tracking. You can change your choice at any time: <button type="button" class="cc-open" data-cc-open>Cookie settings</button>.</li>
       </ul>
     </div>
 
@@ -334,10 +359,15 @@ html:has(.vault[open]){overflow:hidden}
       <table>
         <caption>Everything this site stores in your browser</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">When it is set</th><th scope="col">What it is for</th><th scope="col">How long it lasts</th></tr></thead>
-        <tbody><tr><th scope="row"><code>ev-vault</code></th><td>Session storage (not a cookie)</td><td>Only after you choose “Sign in” and enter the correct password</td><td>Keeps the private section unlocked as you move between pages</td><td>Until you close the tab or press “Lock”</td></tr></tbody>
+        <tbody>
+          <tr><th scope="row"><code>_ga</code></th><td>Cookie (Google Analytics)</td><td>Only after you press “Accept”</td><td>A random ID so Google Analytics can count repeat visits</td><td>Up to 2 years, or until you choose “Decline”</td></tr>
+          <tr><th scope="row"><code>_ga_&lt;ID&gt;</code></th><td>Cookie (Google Analytics)</td><td>Only after you press “Accept”</td><td>Keeps track of your current visit (session)</td><td>Up to 2 years, or until you choose “Decline”</td></tr>
+          <tr><th scope="row"><code>ev-consent</code></th><td>Local storage (not a cookie)</td><td>When you press “Accept” or “Decline”</td><td>Remembers your choice so the banner doesn’t keep asking</td><td>Until you clear site data</td></tr>
+          <tr><th scope="row"><code>ev-vault</code></th><td>Session storage (not a cookie)</td><td>Only after you choose “Sign in” and enter the correct password</td><td>Keeps the private section unlocked as you move between pages</td><td>Until you close the tab or press “Lock”</td></tr>
+        </tbody>
       </table>
     </div>
-    <p>This item is needed for a feature you have asked for, it never leaves your browser, and it is not used to track you. If you never sign in, the site stores nothing at all.</p>
+    <p><code>ev-consent</code> and <code>ev-vault</code> never leave your browser and are not used to track you. The Google Analytics cookies are only set with your permission; the <a href="privacy.html">Privacy policy</a> explains what Google Analytics collects.</p>
 
     <h2>Other services</h2>
     <ul>
@@ -346,11 +376,11 @@ html:has(.vault[open]){overflow:hidden}
       <li><strong>Links to other sites</strong> such as Instagram, LinkedIn and Strava: those sites use their own cookies once you are on them, under their own policies. Nothing from them is embedded here.</li>
     </ul>
 
-    <h2>Why there is no cookie banner</h2>
-    <p>Consent banners are for cookies and trackers that are not essential, such as analytics and advertising. This site has none. If I ever add something that does need your permission, I will update this page and ask before anything is stored.</p>
+    <h2>The cookie banner</h2>
+    <p>Analytics isn’t needed for the site to work, so it waits for your permission. The banner offers “Accept” and “Decline” as equal choices; if you close the page without choosing, nothing is loaded. To change your choice later, use <button type="button" class="cc-open" data-cc-open>Cookie settings</button> here or at the bottom of any page. Choosing “Decline” removes the Google Analytics cookies from this site.</p>
 
     <h2>Clearing what is stored</h2>
-    <p>Pressing “Lock” in the private section, or closing the tab, removes the stored item. You can also clear site data for this site at any time in your browser’s privacy settings.</p>
+    <p>Pressing “Lock” in the private section, or closing the tab, removes <code>ev-vault</code>. You can also clear all site data for this site at any time in your browser’s privacy settings, which removes everything above and brings the banner back.</p>
   </div>
 </section>
 </main>
@@ -365,7 +395,7 @@ html:has(.vault[open]){overflow:hidden}
   </div>
   <nav class="wrap sitemap" aria-label="All pages"><div><h2>Explore</h2><ul><li><a href="index.html">Home</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="socials.html">Socials</a></li><li><a href="links.html">Links</a></li></ul></div><div><h2>Adventures</h2><ul><li><a href="dreams.html">Dreams</a></li><li><a href="sidequests.html">Sidequests</a></li><li><a href="training.html">Training</a></li></ul></div><div><h2>Writing</h2><ul><li><a href="quotes.html">Quotes</a></li><li><a href="thoughts.html">Thoughts</a></li></ul></div><div><h2>Work</h2><ul><li><a href="sitecare.html">SiteCare websites</a></li></ul></div></nav>
   <nav class="wrap legal" aria-label="Legal">
-    <ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="cookies.html" aria-current="page">Cookies</a></li><li><a href="accessibility.html">Accessibility</a></li></ul>
+    <ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="cookies.html" aria-current="page">Cookies</a></li><li><a href="accessibility.html">Accessibility</a></li><li><button type="button" class="cc-open" data-cc-open>Cookie settings</button></li></ul>
   </nav>
 </footer>
 <dialog class="signin" id="signin" aria-labelledby="signin-title">
@@ -479,5 +509,28 @@ html:has(.vault[open]){overflow:hidden}
     sub.disabled=false});
 })();
 </script>
+<script>(function(){
+  // Cookie banner: Accept loads the Google tag (window.evLoadTag, defined in <head>); Decline keeps it off.
+  // Shown until a choice is made; "Cookie settings" (footer, Cookie policy) reopens it.
+  var KEY='ev-consent',box;
+  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  function wipe(){document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();
+    if(/^_ga|^_gid|^_gat/.test(n)){var h=location.hostname.replace(/^www\./,'');
+      ['', '; domain='+h, '; domain=.'+h].forEach(function(d){document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+d})}})}
+  function build(){
+    box=document.createElement('section');box.className='cc';box.setAttribute('aria-label','Cookie choice');box.hidden=true;
+    box.innerHTML='<p>I use Google Analytics to count visits and see which pages people read. It sets cookies, and only runs if you say yes. <a href="cookies.html">Cookie policy</a></p>'+
+      '<div class="cc-btns"><button type="button" class="btn" data-cc="granted">Accept</button><button type="button" class="btn btn--ghost" data-cc="denied">Decline</button></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click',function(e){var b=e.target.closest('[data-cc]');if(!b)return;
+      var was=get(),v=b.getAttribute('data-cc');set(v);box.hidden=true;
+      if(v==='granted'){window.evLoadTag&&window.evLoadTag()}
+      else{wipe();if(was==='granted'&&window.evTagLoaded)location.reload()}});
+  }
+  build();
+  if(get()!=='granted'&&get()!=='denied')box.hidden=false;
+  document.addEventListener('click',function(e){if(e.target.closest('[data-cc-open]')){e.preventDefault();box.hidden=false;var f=box.querySelector('button');f&&f.focus()}});
+})();</script>
 </body>
 </html>

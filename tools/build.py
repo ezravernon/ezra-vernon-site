@@ -437,7 +437,7 @@ FOOTER = """<footer class="site-footer">
   </div>
   <nav class="wrap sitemap" aria-label="All pages">{sitemap}</nav>
   <nav class="wrap legal" aria-label="Legal">
-    <ul>{legal}</ul>
+    <ul>{legal}<li><button type="button" class="cc-open" data-cc-open>Cookie settings</button></li></ul>
   </nav>
 </footer>
 <dialog class="signin" id="signin" aria-labelledby="signin-title">
@@ -463,12 +463,71 @@ FOOTER = """<footer class="site-footer">
 FAVICON = '<link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png"><link rel="apple-touch-icon" href="images/apple-touch-icon.png">'
 
 
+
+# ---------------------------------------------------------------- GOOGLE TAG + CONSENT (Dec 7, 2026)
+# Ezra's Google tag (container GTM-MGN238PK, used for Google Analytics). It is placed straight after <head> on every page,
+# but gtm.js is only fetched AFTER the visitor presses Accept in the cookie banner (choice kept in localStorage "ev-consent").
+# Until then nothing is loaded from Google Tag Manager and no analytics cookies are set. Ads/personalisation are always denied.
+# The Privacy and Cookie pages describe this; change them first if the container ever gets anything beyond analytics.
+GTAG_ID = "GTM-MGN238PK"
+GTAG_HEAD = """<!-- Google tag (GTM-MGN238PK): loads only after consent; see the cookie banner script at the end of the body -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+  gtag('js', new Date());
+  window.evLoadTag = function(){
+    if (window.evTagLoaded) return; window.evTagLoaded = true;
+    gtag('consent', 'update', {analytics_storage: 'granted'});
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=""" + GTAG_ID + """';
+    document.head.appendChild(s);
+  };
+  try { if (localStorage.getItem('ev-consent') === 'granted') window.evLoadTag(); } catch (e) {}
+</script>"""
+CONSENT_CSS = """
+/* Cookie banner (built by CONSENT_JS). Uses the page's own colours, so it picks up SiteCare's palette there. */
+.cc{position:fixed;z-index:60;left:var(--s2);right:var(--s2);bottom:var(--s2);margin-inline:auto;max-width:560px;background:var(--base);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22);padding:var(--s3);font-size:var(--step--1);line-height:1.55}
+.cc[hidden]{display:none}
+.cc p{margin:0 0 var(--s2);color:var(--ink)}
+.cc a{color:var(--ink)}
+.cc .cc-btns{display:flex;gap:var(--s1);flex-wrap:wrap}
+.cc .cc-btns .btn{flex:1 1 120px;justify-content:center;padding-block:10px}
+.cc-open{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+@media print{.cc{display:none}}
+"""
+CONSENT_JS = r"""(function(){
+  // Cookie banner: Accept loads the Google tag (window.evLoadTag, defined in <head>); Decline keeps it off.
+  // Shown until a choice is made; "Cookie settings" (footer, Cookie policy) reopens it.
+  var KEY='ev-consent',box;
+  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  function wipe(){document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();
+    if(/^_ga|^_gid|^_gat/.test(n)){var h=location.hostname.replace(/^www\./,'');
+      ['', '; domain='+h, '; domain=.'+h].forEach(function(d){document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+d})}})}
+  function build(){
+    box=document.createElement('section');box.className='cc';box.setAttribute('aria-label','Cookie choice');box.hidden=true;
+    box.innerHTML='<p>I use Google Analytics to count visits and see which pages people read. It sets cookies, and only runs if you say yes. <a href="cookies.html">Cookie policy</a></p>'+
+      '<div class="cc-btns"><button type="button" class="btn" data-cc="granted">Accept</button><button type="button" class="btn btn--ghost" data-cc="denied">Decline</button></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click',function(e){var b=e.target.closest('[data-cc]');if(!b)return;
+      var was=get(),v=b.getAttribute('data-cc');set(v);box.hidden=true;
+      if(v==='granted'){window.evLoadTag&&window.evLoadTag()}
+      else{wipe();if(was==='granted'&&window.evTagLoaded)location.reload()}});
+  }
+  build();
+  if(get()!=='granted'&&get()!=='denied')box.hidden=false;
+  document.addEventListener('click',function(e){if(e.target.closest('[data-cc-open]')){e.preventDefault();box.hidden=false;var f=box.querySelector('button');f&&f.focus()}});
+})();"""
+
+
 def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_comment="", jsonld=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
     pjs = f"<script>\n/* ===== PAGE SCRIPT: {fname} ===== */\n{page_js}\n</script>\n" if page_js else ""
     html = f"""<!DOCTYPE html>
 {top_comment}<html lang="en-CA" class="no-js">
 <head>
+{GTAG_HEAD}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
@@ -478,7 +537,7 @@ def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_com
 {FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{fonts}">
-<style>{SHARED_CSS}</style>
+<style>{SHARED_CSS}{CONSENT_CSS}</style>
 <style>
 /* ===== PAGE STYLES: {fname} ===== */
 {page_css}
@@ -491,6 +550,7 @@ def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_com
 </main>
 {footer(fname)}
 <script>{SHARED_JS}</script>
+<script>{CONSENT_JS}</script>
 {pjs}</body>
 </html>
 """
@@ -1388,8 +1448,8 @@ page("sitecare.html", "SiteCare websites for Victoria businesses — Ezra Vernon
 
 # ---------------------------------------------------------------- LEGAL (privacy, terms, cookies, accessibility)
 # POLICY_UPDATED is written by hand: change it only when the wording of a policy changes, so the weekly rebuild leaves these pages untouched.
-# If the site ever gains analytics, ads, embeds, a contact form or accounts, the Privacy and Cookie pages must be rewritten first.
-POLICY_UPDATED = "November 30, 2026"
+# Google Analytics (consent-gated, see GOOGLE TAG + CONSENT) is described below. If the site gains ads, embeds, a contact form or accounts, rewrite these pages first.
+POLICY_UPDATED = "December 7, 2026"
 legal_css = """
 .legal-head .updated{font-size:var(--step--1);color:var(--ink-soft);margin:0}
 .prose{padding-block:0 var(--s7)}
@@ -1429,13 +1489,14 @@ def legal_page(fname, title, desc, h1, lede, body):
 
 
 legal_page("privacy.html", "Privacy policy",
-           "How Ezra Vernon's personal site handles your information: no accounts, no analytics, no ads and no cookies.",
+           "How Ezra Vernon's personal site handles your information: no accounts or ads, and Google Analytics only if you accept it.",
            "Privacy policy", "What this site does, and doesn’t do, with information about you.", """    <div class="short">
       <h2>The short version</h2>
       <ul>
-        <li>This is a personal site. It has no accounts, forms, newsletter, comments, analytics or ads.</li>
-        <li>I don’t collect, sell or share personal information about visitors.</li>
-        <li>The site sets no cookies. Two outside services are involved in showing you the pages: the host (Vercel) and the fonts (Google Fonts). Both see your IP address, as any web server does.</li>
+        <li>This is a personal site. It has no accounts, forms, newsletter, comments or ads.</li>
+        <li>If you press “Accept” in the cookie banner, Google Analytics counts your visit and which pages you read. If you press “Decline”, or choose nothing, it never runs.</li>
+        <li>I don’t sell personal information or use it for advertising.</li>
+        <li>The host (Vercel) and the fonts (Google Fonts) also see your IP address, as any web server does.</li>
       </ul>
     </div>
 
@@ -1443,7 +1504,12 @@ legal_page("privacy.html", "Privacy policy",
     <p>This is the personal website of Ezra Vernon, based in Victoria, British Columbia, Canada. “I” and “me” on this page mean Ezra. To reach me about anything here, use the links on the <a href="socials.html">Socials page</a>.</p>
 
     <h2>What I collect</h2>
-    <p>Nothing directly. There is nowhere on this site to type in your name, email address or any other details, and I don’t run analytics, advertising or tracking tools, so I have no record of who visits or what they look at.</p>
+    <p>Nothing directly: there is nowhere on this site to type in your name, email address or any other details, and I run no advertising. The only visitor statistics come from Google Analytics, and only if you agree to it (below).</p>
+
+    <h2>Visitor statistics (Google Analytics)</h2>
+    <p>I use Google Analytics, loaded through Google Tag Manager, to understand how the site is used: how many people visit, which pages they read, roughly where in the world they are, what kind of device and browser they use, and which site sent them. It only runs after you press “Accept” in the cookie banner. Until then nothing is loaded from Google Tag Manager and no analytics cookies are set.</p>
+    <p>When it runs, Google Analytics sets cookies with a random ID so repeat visits can be counted, and sends Google your IP address and the details above. Google Analytics 4 does not log or store IP addresses. I see only totals and trends in my Analytics account; I don’t use it to identify anyone, and advertising features and ad personalisation are switched off. Google keeps this data for a limited time under my account’s retention setting. See <a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>
+    <p>You can change your mind at any time with “Cookie settings” at the bottom of every page. Choosing “Decline” stops Analytics and removes its cookies from this site.</p>
 
     <h2>What happens automatically when you visit</h2>
     <h3>Hosting (Vercel)</h3>
@@ -1463,17 +1529,18 @@ legal_page("privacy.html", "Privacy policy",
     <p>The <a href="sitecare.html">SiteCare page</a> has an email link (sitecarevictoria@gmail.com). Clicking it opens your own email app; nothing is sent through this site. If you email me, I use your message and address only to reply and to talk about your project, and I don’t add you to any mailing list. My email is handled by Gmail (Google). Ask me any time and I will delete our emails.</p>
 
     <h2>Where information is processed</h2>
-    <p>Vercel and Google run servers in the United States and other countries, so the technical information described above may be processed outside Canada and be subject to the laws of those places.</p>
+    <p>Vercel and Google run servers in the United States and other countries, so the information described above (including Google Analytics data, if you accept it) may be processed outside Canada and be subject to the laws of those places.</p>
 
     <h2>Your choices</h2>
     <ul>
       <li>You can browse every public page without giving any information about yourself.</li>
-      <li>Because I don’t hold personal information about visitors, there is nothing for me to look up, correct or delete. Requests about server or font logs go to Vercel or Google.</li>
+      <li>Google Analytics is off unless you accept it, and you can withdraw that at any time with “Cookie settings”. You can also block it with your browser’s privacy settings or <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google’s opt-out add-on</a>.</li>
+      <li>Analytics data is held by Google under an anonymous ID, so I can’t look up one person’s visits. Ask me and I will delete the site’s Analytics data. Requests about server or font logs go to Vercel or Google.</li>
       <li>If you have messaged me through a social platform, you can delete that conversation there, or ask me to delete my copy. The same goes for emails you send me.</li>
     </ul>
 
     <h2>Changes</h2>
-    <p>If the site changes in a way that affects your privacy (for example, if I ever add a contact form or visitor statistics), I will update this page and the date at the top before the change goes live.</p>""")
+    <p>If the site changes in a way that affects your privacy (for example, if I add a contact form or another outside service), I will update this page and the date at the top before the change goes live. Last change: Google Analytics added, only with your consent (December 2026).</p>""")
 
 legal_page("terms.html", "Terms and conditions",
            "The terms for using Ezra Vernon's personal site: content ownership, outdoor-activity disclaimer, links and liability.",
@@ -1526,13 +1593,13 @@ legal_page("terms.html", "Terms and conditions",
     <p>I may update these terms from time to time; the date at the top shows the latest version. Questions are welcome through the <a href="socials.html">Socials page</a>.</p>""")
 
 legal_page("cookies.html", "Cookie policy",
-           "Ezra Vernon's personal site sets no cookies. What is stored in your browser, when, and why there is no cookie banner.",
-           "Cookie policy", "What this site stores in your browser, which is almost nothing.", """    <div class="short">
+           "Which cookies Ezra Vernon's personal site uses (Google Analytics, only if you accept), what else is stored in your browser, and how to change your choice.",
+           "Cookie policy", "What this site stores in your browser, and how to choose.", """    <div class="short">
       <h2>The short version</h2>
       <ul>
-        <li>This site sets no cookies, and uses no analytics, advertising or tracking.</li>
-        <li>One item is kept in your browser, and only if you unlock the private section with the correct password.</li>
-        <li>That is why there is no cookie banner: there is nothing here that needs your consent.</li>
+        <li>The only cookies are from Google Analytics, and they are set only if you press “Accept” in the cookie banner.</li>
+        <li>Your choice itself is remembered in your browser, and one more item is kept only if you unlock the private section.</li>
+        <li>No advertising or cross-site tracking. You can change your choice at any time: <button type="button" class="cc-open" data-cc-open>Cookie settings</button>.</li>
       </ul>
     </div>
 
@@ -1544,10 +1611,15 @@ legal_page("cookies.html", "Cookie policy",
       <table>
         <caption>Everything this site stores in your browser</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">When it is set</th><th scope="col">What it is for</th><th scope="col">How long it lasts</th></tr></thead>
-        <tbody><tr><th scope="row"><code>ev-vault</code></th><td>Session storage (not a cookie)</td><td>Only after you choose “Sign in” and enter the correct password</td><td>Keeps the private section unlocked as you move between pages</td><td>Until you close the tab or press “Lock”</td></tr></tbody>
+        <tbody>
+          <tr><th scope="row"><code>_ga</code></th><td>Cookie (Google Analytics)</td><td>Only after you press “Accept”</td><td>A random ID so Google Analytics can count repeat visits</td><td>Up to 2 years, or until you choose “Decline”</td></tr>
+          <tr><th scope="row"><code>_ga_&lt;ID&gt;</code></th><td>Cookie (Google Analytics)</td><td>Only after you press “Accept”</td><td>Keeps track of your current visit (session)</td><td>Up to 2 years, or until you choose “Decline”</td></tr>
+          <tr><th scope="row"><code>ev-consent</code></th><td>Local storage (not a cookie)</td><td>When you press “Accept” or “Decline”</td><td>Remembers your choice so the banner doesn’t keep asking</td><td>Until you clear site data</td></tr>
+          <tr><th scope="row"><code>ev-vault</code></th><td>Session storage (not a cookie)</td><td>Only after you choose “Sign in” and enter the correct password</td><td>Keeps the private section unlocked as you move between pages</td><td>Until you close the tab or press “Lock”</td></tr>
+        </tbody>
       </table>
     </div>
-    <p>This item is needed for a feature you have asked for, it never leaves your browser, and it is not used to track you. If you never sign in, the site stores nothing at all.</p>
+    <p><code>ev-consent</code> and <code>ev-vault</code> never leave your browser and are not used to track you. The Google Analytics cookies are only set with your permission; the <a href="privacy.html">Privacy policy</a> explains what Google Analytics collects.</p>
 
     <h2>Other services</h2>
     <ul>
@@ -1556,11 +1628,11 @@ legal_page("cookies.html", "Cookie policy",
       <li><strong>Links to other sites</strong> such as Instagram, LinkedIn and Strava: those sites use their own cookies once you are on them, under their own policies. Nothing from them is embedded here.</li>
     </ul>
 
-    <h2>Why there is no cookie banner</h2>
-    <p>Consent banners are for cookies and trackers that are not essential, such as analytics and advertising. This site has none. If I ever add something that does need your permission, I will update this page and ask before anything is stored.</p>
+    <h2>The cookie banner</h2>
+    <p>Analytics isn’t needed for the site to work, so it waits for your permission. The banner offers “Accept” and “Decline” as equal choices; if you close the page without choosing, nothing is loaded. To change your choice later, use <button type="button" class="cc-open" data-cc-open>Cookie settings</button> here or at the bottom of any page. Choosing “Decline” removes the Google Analytics cookies from this site.</p>
 
     <h2>Clearing what is stored</h2>
-    <p>Pressing “Lock” in the private section, or closing the tab, removes the stored item. You can also clear site data for this site at any time in your browser’s privacy settings.</p>""")
+    <p>Pressing “Lock” in the private section, or closing the tab, removes <code>ev-vault</code>. You can also clear all site data for this site at any time in your browser’s privacy settings, which removes everything above and brings the banner back.</p>""")
 
 legal_page("accessibility.html", "Accessibility",
            "Accessibility statement for Ezra Vernon's personal site: what has been done, known limits, and how to report a problem.",
@@ -1677,6 +1749,7 @@ def links_page():
     html = f"""<!DOCTYPE html>
 <html lang="en-CA">
 <head>
+{GTAG_HEAD}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Links — Ezra Vernon</title>
@@ -1686,7 +1759,7 @@ def links_page():
 {FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<style>{SHARED_CSS}</style>
+<style>{SHARED_CSS}{CONSENT_CSS}</style>
 <style>
 /* ===== PAGE STYLES: links.html ===== */
 {LINKS_CSS}
@@ -1701,7 +1774,8 @@ def links_page():
     <ul class="lt-list">{items}</ul>
   </div>
 </main>
-<footer class="lt-foot"><a href="privacy.html">Privacy</a> · Victoria, BC</footer>
+<footer class="lt-foot"><a href="privacy.html">Privacy</a> · <button type="button" class="cc-open" data-cc-open>Cookie settings</button> · Victoria, BC</footer>
+<script>{CONSENT_JS}</script>
 </body>
 </html>
 """
