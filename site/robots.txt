@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /data/secret.json
+
+Sitemap: https://ezravernon.ca/sitemap.xml
