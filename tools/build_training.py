@@ -4,7 +4,7 @@
 import collections, datetime as _dt, html as _html
 
 SPORT = {100: ("Run", "running"), 101: ("Indoor run", "running"), 102: ("Trail run", "running"),
-         104: ("Hike", "hiking"), 200: ("Ride", "other"), 402: ("Strength", "strength"), 700: ("Rowing", "other"),
+         104: ("Hike", "hiking"), 200: ("Ride", "other"), 201: ("Indoor cycling", "other"), 402: ("Strength", "strength"), 700: ("Rowing", "other"),
          800: ("Indoor climb", "climbing"), 801: ("Bouldering", "climbing"), 802: ("Outdoor climb", "climbing"),
          900: ("Walk", "other"), 1003: ("Soccer", "soccer"), 1100: ("Ultimate", "ultimate"), 500: ("Ski", "skiing")}
 FILTERS = [("all", "All"), ("running", "Running"), ("hiking", "Hiking"), ("climbing", "Climbing"),

@@ -767,7 +767,7 @@ home_body = """<!-- HERO: photo as background, text over it -->
   <div class="wrap about-body">
     <div class="reveal"><p class="roles"><span>Website designer ·</span> <span>Scrambler ·</span> <span>Ultra runner</span></p></div>
     <div class="reveal">
-      <p class="lede" data-rise>Hi, I’m Ezra Vernon, from Victoria, BC. I love getting outside, exploring, making new friends, and stepping out of my comfort zone!</p>
+      <p class="lede" data-rise>Hi, I’m Ezra Vernon, from the Sunshine Coast originally, now studying in Victoria, BC. I love getting outside, exploring, making new friends, and stepping out of my comfort zone whenever I can.</p>
       <p data-rise>My favourite sport is skiing, but I love ultimate frisbee, soccer, rock climbing, and ultra running as well.</p>
       <ul class="sports" aria-label="Sports I love">
         <li>Skiing — favourite</li><li>Ultimate frisbee</li><li>Soccer</li><li>Rock climbing</li><li>Ultra running</li>
