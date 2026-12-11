@@ -1,7 +1,76 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-12-11",
  "source": "COROS",
  "activities": [
+  {
+   "date": "2026-12-06",
+   "sport": "Run",
+   "group": "running",
+   "seconds": 1411,
+   "hr": 163,
+   "meters": 5080
+  },
+  {
+   "date": "2026-12-05",
+   "sport": "Soccer",
+   "group": "soccer",
+   "seconds": 3418,
+   "hr": 117,
+   "meters": 3530
+  },
+  {
+   "date": "2026-12-05",
+   "sport": "Activity",
+   "group": "other",
+   "seconds": 897,
+   "hr": 155
+  },
+  {
+   "date": "2026-12-04",
+   "sport": "Activity",
+   "group": "other",
+   "seconds": 1611,
+   "hr": 153
+  },
+  {
+   "date": "2026-12-02",
+   "sport": "Bouldering",
+   "group": "climbing",
+   "seconds": 2016,
+   "hr": 106
+  },
+  {
+   "date": "2026-12-02",
+   "sport": "Run",
+   "group": "running",
+   "seconds": 4079,
+   "hr": 157,
+   "meters": 11160
+  },
+  {
+   "date": "2026-12-02",
+   "sport": "Run",
+   "group": "running",
+   "seconds": 823,
+   "hr": 145,
+   "meters": 2190
+  },
+  {
+   "date": "2026-12-01",
+   "sport": "Ultimate",
+   "group": "ultimate",
+   "seconds": 4169,
+   "hr": 121,
+   "meters": 5010
+  },
+  {
+   "date": "2026-11-29",
+   "sport": "Ultimate",
+   "group": "ultimate",
+   "seconds": 9389,
+   "hr": 105,
+   "meters": 4670
+  },
   {
    "date": "2026-11-28",
    "sport": "Run",
