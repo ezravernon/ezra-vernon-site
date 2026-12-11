@@ -521,7 +521,29 @@ CONSENT_JS = r"""(function(){
 })();"""
 
 
-def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_comment="", jsonld=None):
+SITE_URL = "https://ezravernon.ca/"
+OG_IMAGE = SITE_URL + "images/og-image.jpg"
+
+
+def seo_meta(fname, title, desc, og_type="website", canonical=True):
+    """Canonical URL + Open Graph/Twitter tags (share image images/og-image.jpg, 1200x630). Added Dec 8, 2026 (SEO)."""
+    url = SITE_URL if fname == "index.html" else SITE_URL + fname
+    canon = f'<link rel="canonical" href="{url}">\n' if canonical else ""
+    return f"""{canon}<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="Ezra Vernon">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{OG_IMAGE}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+"""
+
+
+def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_comment="", jsonld=None, og_type="website"):
+    noindex = fname == "404.html"
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    seo = "" if noindex else seo_meta(fname, title, desc, og_type)
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
     pjs = f"<script>\n/* ===== PAGE SCRIPT: {fname} ===== */\n{page_js}\n</script>\n" if page_js else ""
     html = f"""<!DOCTYPE html>
@@ -529,10 +551,10 @@ def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_com
 <head>
 {GTAG_HEAD}
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+{robots}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#1E2A27">
+{seo}<meta name="theme-color" content="#1E2A27">
 <script>document.documentElement.classList.replace('no-js','js')</script>
 {FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -560,6 +582,7 @@ def page(fname, title, desc, body, page_css="", page_js="", fonts=FONTS, top_com
 # ---------------------------------------------------------------- HOME
 HOME_COMMENT = """<!--
 HANDOVER NOTES — Ezra Vernon personal site (v1, 2026-11-08)
+SEO (2026-12-08): every page has a canonical URL + Open Graph/Twitter tags (share image images/og-image.jpg, 1200x630); Home has WebSite + ProfilePage + Person JSON-LD; robots.txt + sitemap.xml at the site root (add new pages to sitemap.xml); 404 is noindex.
 Pages: index.html (Home), dreams.html, sidequests.html, quotes.html, thoughts.html, training.html, gallery.html, sitecare.html (Ezra's SiteCare website business), socials.html, 404.html; photos in images/.
 Thoughts: thoughts.html is built from tools/thoughts/thoughts.json, filled from Ezra's Notion "Thoughts" database by the Saturday update (rows with Hide ticked are left out).
 Policies: privacy.html, terms.html, cookies.html, accessibility.html, linked from the footer of every page.
@@ -744,7 +767,7 @@ home_body = """<!-- HERO: photo as background, text over it -->
   <div class="wrap about-body">
     <div class="reveal"><p class="roles"><span>Website designer ·</span> <span>Scrambler ·</span> <span>Ultra runner</span></p></div>
     <div class="reveal">
-      <p class="lede" data-rise>I love getting outside, exploring, making new friends, and stepping out of my comfort zone!</p>
+      <p class="lede" data-rise>Hi, I’m Ezra Vernon, from Victoria, BC. I love getting outside, exploring, making new friends, and stepping out of my comfort zone!</p>
       <p data-rise>My favourite sport is skiing, but I love ultimate frisbee, soccer, rock climbing, and ultra running as well.</p>
       <ul class="sports" aria-label="Sports I love">
         <li>Skiing — favourite</li><li>Ultimate frisbee</li><li>Soccer</li><li>Rock climbing</li><li>Ultra running</li>
@@ -867,12 +890,45 @@ def gallery_html():
             '    <div class="gallery">\n' + tiles + '\n    </div>\n  </div>\n</section>' + box)
 
 
-page("index.html", "Ezra Vernon — skiing, mountains and side quests",
-     "Ezra Vernon's personal site: about me, the mountains I want to climb, side quests like a Costco ultra, and original quotes.",
-     home_body, home_css, home_js, top_comment=HOME_COMMENT,
-     jsonld={"@context": "https://schema.org", "@type": "Person", "name": "Ezra Vernon",
-             "image": "images/hero-poster.webp",
-             "sameAs": ["https://www.instagram.com/ezrav_insta", "https://ca.linkedin.com/in/ezra-vernon-a98a40343"]})
+page("index.html", "Ezra Vernon — skier, ultra runner and web designer in Victoria, BC",
+     "Ezra Vernon is a skier, scrambler, ultra runner and website designer from Victoria, BC. About Ezra, the mountains he wants to climb, his side quests and original quotes.",
+     home_body, home_css, home_js, top_comment=HOME_COMMENT, og_type="profile",
+     # SEO (Dec 8, 2026): WebSite + ProfilePage + Person structured data
+     jsonld={'@context': 'https://schema.org',
+        '@graph': [{'@type': 'WebSite',
+                    '@id': 'https://ezravernon.ca/#website',
+                    'url': 'https://ezravernon.ca/',
+                    'name': 'Ezra Vernon',
+                    'alternateName': ['Ezra', 'ezravernon.ca'],
+                    'inLanguage': 'en-CA',
+                    'publisher': {'@id': 'https://ezravernon.ca/#ezra'}},
+                   {'@type': 'ProfilePage',
+                    '@id': 'https://ezravernon.ca/#profile',
+                    'url': 'https://ezravernon.ca/',
+                    'name': 'Ezra Vernon',
+                    'isPartOf': {'@id': 'https://ezravernon.ca/#website'},
+                    'mainEntity': {'@id': 'https://ezravernon.ca/#ezra'}},
+                   {'@type': 'Person',
+                    '@id': 'https://ezravernon.ca/#ezra',
+                    'name': 'Ezra Vernon',
+                    'givenName': 'Ezra',
+                    'familyName': 'Vernon',
+                    'alternateName': 'Ezra',
+                    'url': 'https://ezravernon.ca/',
+                    'image': 'https://ezravernon.ca/images/og-image.jpg',
+                    'jobTitle': 'Website designer',
+                    'worksFor': {'@type': 'Organization',
+                                 'name': 'SiteCare',
+                                 'url': 'https://ezravernon.ca/sitecare.html'},
+                    'homeLocation': {'@type': 'Place', 'name': 'Victoria, British Columbia, Canada'},
+                    'knowsAbout': ['Skiing',
+                                   'Scrambling',
+                                   'Ultra running',
+                                   'Rock climbing',
+                                   'Ultimate frisbee',
+                                   'Web design'],
+                    'sameAs': ['https://www.instagram.com/ezrav_insta',
+                               'https://ca.linkedin.com/in/ezra-vernon-a98a40343']}]})
 
 # ---------------------------------------------------------------- GALLERY
 gallery_css = """
@@ -1754,7 +1810,7 @@ def links_page():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Links — Ezra Vernon</title>
 <meta name="description" content="Ezra Vernon's links: website, Strava and LinkedIn.">
-<meta name="theme-color" content="#F6F3EE">
+{seo_meta("links", "Links — Ezra Vernon", "Ezra Vernon's links: website, Strava and LinkedIn.", canonical=False)}<meta name="theme-color" content="#F6F3EE">
 <link rel="canonical" href="https://ezravernon.ca/links">
 {FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
